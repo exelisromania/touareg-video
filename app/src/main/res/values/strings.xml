@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Touareg Video</string>
+    <string name="app_name">Exelis Auto</string>
     <string name="sign_in">Conectare YouTube</string>
     <string name="notification_channel">Viteza mașinii</string>
     <string name="notification_text">Verific dacă mașina e oprită</string>

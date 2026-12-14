@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un buton „play” alb pe fundal albastru. -->
+<!-- Semnul Exelis „E·/>” pe fundal mov închis. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44,36 L74,54 L44,72 Z" />
+    <group android:translateX="27" android:translateY="37" android:scaleX="0.2077" android:scaleY="0.2077">
+        <path
+            android:pathData="M110,20 L20,20 L20,140 L110,140 M20,80 L72,80"
+            android:strokeColor="#F4F3F8"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M91,70 L103,70 Q106,70 106,73 L106,87 Q106,90 103,90 L91,90 Q88,90 88,87 L88,73 Q88,70 91,70 Z"
+            android:fillColor="#A66BFF" />
+        <path
+            android:pathData="M146,140 L178,20 M202,40 L244,80 L202,120"
+            android:strokeColor="#A66BFF"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>

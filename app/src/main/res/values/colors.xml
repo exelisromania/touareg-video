@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0B3D91</color>
+    <!-- Paleta Exelis (ca în Exelis Guard / Exelis Code). -->
+    <color name="ic_launcher_background">#120D1F</color>
+    <color name="exelis_bg">#0E0B16</color>
+    <color name="exelis_card">#1A1526</color>
+    <color name="exelis_line">#2E2542</color>
+    <color name="exelis_text">#F4F3F8</color>
+    <color name="exelis_muted">#A9A3BC</color>
+    <color name="exelis_accent">#A66BFF</color>
 </resources>

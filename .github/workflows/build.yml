@@ -32,5 +32,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Touareg Video 1.0.${{ github.run_number }}
+          name: Exelis Auto 1.0.${{ github.run_number }}
           files: app/build/outputs/apk/release/*.apk

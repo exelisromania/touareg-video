@@ -11,15 +11,24 @@ android {
         applicationId = "ro.touareg.video"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // Cheie fixă (în repo-ul privat), ca fiecare versiune nouă să se instaleze peste cea veche.
+    signingConfigs {
+        create("exelis") {
+            storeFile = rootProject.file("signing/exelis-auto.jks")
+            storePassword = "exelisauto"
+            keyAlias = "exelis"
+            keyPassword = "exelisauto"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Semnat cu cheia de debug: e o aplicație personală, instalată manual.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("exelis")
         }
     }
 

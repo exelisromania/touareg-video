@@ -175,7 +175,7 @@ object CarDisplay {
         Log.i(TAG, "deschid ${size.first}x${size.second} dpi=${size.third}")
         // Rezoluția trebuie să fie exact cea a suprafeței: Android Auto o copiază pixel cu pixel.
         val virtual = app.getSystemService(DisplayManager::class.java).createVirtualDisplay(
-            "TouaregVideo",
+            "ExelisAuto",
             size.first,
             size.second,
             size.third,
@@ -188,8 +188,8 @@ object CarDisplay {
         val rootView = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         val pageView = FrameLayout(context)
         val coverView = TextView(context).apply {
-            setBackgroundColor(Color.BLACK)
-            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#0E0B16"))
+            setTextColor(Color.parseColor("#F4F3F8"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
             gravity = Gravity.CENTER
             isClickable = true // înghite atingerile cât timp e afișat
