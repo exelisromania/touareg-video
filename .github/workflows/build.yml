@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +26,11 @@ jobs:
         with:
           name: TouaregVideo-apk
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Release (APK descărcabil direct)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Touareg Video 1.0.${{ github.run_number }}
+          files: app/build/outputs/apk/release/*.apk
