@@ -79,7 +79,7 @@ class MainActivity : Activity() {
         // Mașina, în centru: se rotește singură, o învârți cu degetul.
         column.addView(label("Touareg", 34f, text, bold = true).apply { setPadding(0, px(22), 0, 0) })
         readyLabel = label("", 14f, ok, mono = true).also { column.addView(it) }
-        column.addView(CarView(this), LinearLayout.LayoutParams(MATCH_PARENT, px(230)))
+        column.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, px(210)))
         column.addView(label("Glisează pe mașină ca s-o rotești", 12f, muted).apply { gravity = Gravity.CENTER })
 
         column.addView(space(18))
