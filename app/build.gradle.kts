@@ -15,20 +15,34 @@ android {
         versionName = "1.1"
     }
 
-    // Cheie fixă (în repo-ul privat), ca fiecare versiune nouă să se instaleze peste cea veche.
+    // Cheia de semnare NU e in repo (repo-ul e public).
+    // Pe calculator: keystore/keystore.properties + keystore/exelis-auto-release.jks (folder ignorat de git).
+    // Pe GitHub: secretele SIGNING_KEYSTORE_BASE64 si SIGNING_PASSWORD (vezi .github/workflows/build.yml).
+    val signingProps = java.util.Properties().apply {
+        val f = rootProject.file("keystore/keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    val signingStore = System.getenv("SIGNING_KEYSTORE") ?: signingProps.getProperty("storeFile")
+    val signingPass = System.getenv("SIGNING_PASSWORD") ?: signingProps.getProperty("password")
+    val hasSigningKey = !signingStore.isNullOrBlank() && !signingPass.isNullOrBlank() &&
+        rootProject.file(signingStore!!).exists()
+
     signingConfigs {
-        create("exelis") {
-            storeFile = rootProject.file("signing/exelis-auto.jks")
-            storePassword = "exelisauto"
-            keyAlias = "exelis"
-            keyPassword = "exelisauto"
+        if (hasSigningKey) {
+            create("exelis") {
+                storeFile = rootProject.file(signingStore!!)
+                storePassword = signingPass
+                keyAlias = "exelis"
+                keyPassword = signingPass
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("exelis")
+            // Fara cheie (ex. pe alt calculator) se semneaza cu cheia de debug, doar pentru test.
+            signingConfig = signingConfigs.getByName(if (hasSigningKey) "exelis" else "debug")
         }
     }
 
