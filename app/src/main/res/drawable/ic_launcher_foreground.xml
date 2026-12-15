@@ -1,25 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Semnul Exelis „E·/>” pe fundal mov închis. -->
+<!-- Iconița: silueta unui SUV (desenată de noi) cu semnul Exelis „E·/>” deasupra. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="27" android:translateY="37" android:scaleX="0.2077" android:scaleY="0.2077">
+    <!-- Semnul Exelis, sus. -->
+    <group android:translateX="38" android:translateY="30" android:scaleX="0.13" android:scaleY="0.13">
         <path
             android:pathData="M110,20 L20,20 L20,140 L110,140 M20,80 L72,80"
             android:strokeColor="#F4F3F8"
-            android:strokeWidth="14"
+            android:strokeWidth="16"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />
         <path
-            android:pathData="M91,70 L103,70 Q106,70 106,73 L106,87 Q106,90 103,90 L91,90 Q88,90 88,87 L88,73 Q88,70 91,70 Z"
+            android:pathData="M88,70 L106,70 L106,90 L88,90 Z"
             android:fillColor="#A66BFF" />
         <path
             android:pathData="M146,140 L178,20 M202,40 L244,80 L202,120"
             android:strokeColor="#A66BFF"
-            android:strokeWidth="14"
+            android:strokeWidth="16"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />
     </group>
+    <!-- SUV din profil, linie mov luminoasă. -->
+    <path
+        android:pathData="M26,68 L27,61 L33,58 L41,53 L58,52 L65,57 L80,59 L83,63 L82,68"
+        android:strokeColor="#A66BFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M26,68 L31,68 M45,68 L65,68 M79,68 L82,68"
+        android:strokeColor="#A66BFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,55 L57,54 L62,58 L36,58 Z"
+        android:strokeColor="#E9DDFF"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M31,68 a7,7 0 1,1 14,0 a7,7 0 1,1 -14,0 M65,68 a7,7 0 1,1 14,0 a7,7 0 1,1 -14,0"
+        android:strokeColor="#F4F3F8"
+        android:strokeWidth="2.6" />
 </vector>

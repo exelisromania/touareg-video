@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private lateinit var speedRow: TextView
     private lateinit var testButton: TextView
     private lateinit var testHint: TextView
+    private lateinit var readyLabel: TextView
 
     private val permissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -54,69 +55,98 @@ class MainActivity : Activity() {
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), px(28), px(20), px(28))
+            setPadding(px(20), px(24), px(20), px(28))
         }
 
-        // Antet: semnul Exelis + numele.
+        // Antet: semnul Exelis mic + numele aplicației.
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_launcher_foreground)
-            background = rounded(Color.parseColor("#120D1F"), px(16), line)
-        }, LinearLayout.LayoutParams(px(56), px(56)))
+            background = rounded(Color.parseColor("#120D1F"), px(12), line)
+        }, LinearLayout.LayoutParams(px(40), px(40)))
         val names = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(14), 0, 0, 0)
+            setPadding(px(12), 0, 0, 0)
         }
-        names.addView(label("exelis auto", 26f, text, bold = true))
-        names.addView(label("// Touareg · video în Android Auto", 13f, accent, mono = true))
+        names.addView(label("YouTube on Touareg", 18f, text, bold = true))
+        names.addView(label("by Exelis Code", 12f, accent, mono = true))
         header.addView(names)
         column.addView(header)
 
-        column.addView(space(24))
+        // Mașina, în centru: se rotește singură, o învârți cu degetul.
+        column.addView(label("Touareg", 34f, text, bold = true).apply { setPadding(0, px(22), 0, 0) })
+        readyLabel = label("", 14f, ok, mono = true).also { column.addView(it) }
+        column.addView(CarView(this), LinearLayout.LayoutParams(MATCH_PARENT, px(230)))
+        column.addView(label("Glisează pe mașină ca s-o rotești", 12f, muted).apply { gravity = Gravity.CENTER })
 
-        // Starea.
-        val status = section()
-        status.addView(label("STARE", 12f, muted, bold = true, mono = true))
-        locationRow = label("", 15f, text).also { status.addView(it) }
-        speedRow = label("", 15f, text).also { status.addView(it) }
-        status.addView(label("Video merge doar cu mașina oprită. În mers rămâne doar sunetul.", 13f, muted))
-        column.addView(status)
+        column.addView(space(18))
 
-        column.addView(space(16))
-        column.addView(button("Dă acces la locație și viteză", primary = true) {
-            requestPermissions(permissions, 1)
-        })
-        column.addView(space(12))
-        column.addView(button("Conectează-te la YouTube", primary = false) {
-            startActivity(Intent(this, SignInActivity::class.java))
-        })
-
-        column.addView(space(24))
-        val test = section()
-        test.addView(label("TEST ACASĂ", 12f, muted, bold = true, mono = true))
-        testHint = label("", 13f, muted).also { test.addView(it) }
-        testButton = button("", primary = false) {
+        // Plăcile de stare, două câte două.
+        locationRow = tile(column, "GPS telefon") { requestPermissions(permissions, 1) }
+        speedRow = tile(column, "Viteza mașinii") { requestPermissions(permissions, 1) }
+        val (testTile, youtubeTile) = pairOf(column)
+        testButton = tileInto(testTile, "Mod test acasă") {
             if (ParkingGuard.testMinutesLeft(this) > 0) ParkingGuard.stopTestMode(this)
             else ParkingGuard.startTestMode(this)
             refresh()
         }
-        test.addView(space(4))
-        test.addView(testButton)
-        column.addView(test)
+        tileInto(youtubeTile, "Cont YouTube") {
+            startActivity(Intent(this, SignInActivity::class.java))
+        }.text = "Conectează-te →"
 
-        column.addView(space(24))
-        column.addView(label("Deschide Exelis Auto din meniul Android Auto din mașină.", 13f, muted).apply {
-            gravity = Gravity.CENTER
+        column.addView(space(18))
+        column.addView(button("Dă acces la locație și viteză", primary = true) {
+            requestPermissions(permissions, 1)
         })
+        column.addView(space(16))
+        testHint = label("", 12f, muted).apply { gravity = Gravity.CENTER }.also { column.addView(it) }
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(bg)
             isFillViewport = true
             addView(column)
         })
+    }
+
+    private var pendingRow: LinearLayout? = null
+
+    /** O placă într-un rând de câte două; întoarce textul ei de stare. */
+    private fun tile(column: LinearLayout, title: String, onClick: () -> Unit): TextView {
+        val row = pendingRow ?: LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            column.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12) })
+        }
+        pendingRow = if (pendingRow == null) row else null
+        val box = LinearLayout(this)
+        row.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+            if (row.childCount > 0) leftMargin = px(12)
+        })
+        return tileInto(box, title, onClick)
+    }
+
+    private fun pairOf(column: LinearLayout): Pair<LinearLayout, LinearLayout> {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        column.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val a = LinearLayout(this)
+        val b = LinearLayout(this)
+        row.addView(a, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        row.addView(b, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { leftMargin = px(12) })
+        return a to b
+    }
+
+    private fun tileInto(box: LinearLayout, title: String, onClick: () -> Unit): TextView {
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(px(16), px(14), px(16), px(16))
+        box.background = rounded(card, px(18), line)
+        box.minimumHeight = px(92)
+        box.isClickable = true
+        box.isFocusable = true
+        box.setOnClickListener { onClick() }
+        box.addView(label(title.uppercase(), 11f, muted, bold = true, mono = true))
+        return label("", 15f, text, bold = true).also { box.addView(it) }
     }
 
     override fun onResume() {
@@ -133,13 +163,16 @@ class MainActivity : Activity() {
         val location = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
         val speed = checkSelfPermission(ParkingGuard.CAR_SPEED) == PackageManager.PERMISSION_GRANTED
-        locationRow.text = if (location) "●  GPS telefon: activ" else "●  GPS telefon: fără acces"
+        locationRow.text = if (location) "● Activ" else "● Atinge pentru acces"
         locationRow.setTextColor(if (location) ok else warn)
-        speedRow.text = if (speed) "●  Viteza mașinii: activă" else "●  Viteza mașinii: se cere în mașină"
+        speedRow.text = if (speed) "● Activă" else "● Se cere în mașină"
         speedRow.setTextColor(if (speed) ok else warn)
+        readyLabel.text = if (location) "● gata de drum" else "● dă acces la locație"
+        readyLabel.setTextColor(if (location) ok else warn)
 
         val left = ParkingGuard.testMinutesLeft(this)
-        testButton.text = if (left > 0) "Oprește modul test ($left min rămase)" else "Pornește modul test, ${ParkingGuard.TEST_MINUTES} min"
+        testButton.text = if (left > 0) "Pornit · $left min" else "Oprit"
+        testButton.setTextColor(if (left > 0) accent else text)
         testHint.text = if (left > 0) "Video merge și fără viteză. Se oprește singur." else
             "Pentru probe cu emulatorul de pe PC, unde nu există viteză. Nu-l folosi în mașină."
     }
