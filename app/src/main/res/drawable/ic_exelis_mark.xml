@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Semnul Exelis „E·/>”, singur (pentru splash, subsol și pagina Despre). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="66dp"
+    android:height="40dp"
+    android:viewportWidth="264"
+    android:viewportHeight="160">
+    <path
+        android:pathData="M110,20 L20,20 L20,140 L110,140 M20,80 L72,80"
+        android:strokeColor="#F4F3F8"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M88,70 L106,70 L106,90 L88,90 Z"
+        android:fillColor="#A66BFF" />
+    <path
+        android:pathData="M146,140 L178,20 M202,40 L244,80 L202,120"
+        android:strokeColor="#A66BFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

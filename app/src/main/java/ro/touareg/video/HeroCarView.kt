@@ -33,6 +33,14 @@ class HeroCarView(context: Context) : FrameLayout(context) {
     private var lastX = 0f
     private var dragging = false
     private var phase = 0f
+    /** 0 → 1: mașina „intră” în scenă din stânga, apoi se aprinde lumina de sub ea. */
+    private var enter = 0f
+    private val entrance = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 1_400
+        startDelay = 250
+        interpolator = android.view.animation.DecelerateInterpolator(2.4f)
+        addUpdateListener { enter = it.animatedValue as Float; apply3d() }
+    }
 
     private val sway = ValueAnimator.ofFloat(0f, (2 * Math.PI).toFloat()).apply {
         duration = 7_000
@@ -54,10 +62,12 @@ class HeroCarView(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         car.cameraDistance = 9000 * resources.displayMetrics.density
         sway.start()
+        entrance.start()
     }
 
     override fun onDetachedFromWindow() {
         sway.cancel()
+        entrance.cancel()
         super.onDetachedFromWindow()
     }
 
@@ -66,6 +76,8 @@ class HeroCarView(context: Context) : FrameLayout(context) {
         car.rotationY = dragAngle + idle
         car.rotationX = if (dragging) 0f else 2f * sin(phase * 2)
         car.translationY = if (dragging) 0f else 4f * sin(phase * 2) * resources.displayMetrics.density
+        car.translationX = -(1f - enter) * width * 1.1f
+        car.alpha = (enter * 1.6f).coerceAtMost(1f)
         invalidate()
     }
 
@@ -100,8 +112,13 @@ class HeroCarView(context: Context) : FrameLayout(context) {
         val cx = width / 2f + car.rotationY * width / 300f
         val cy = height * 0.80f
         val r = width * 0.48f
+        // Lumina se aprinde la final cu un mic „flash”, apoi respiră ușor.
+        val light = ((enter - 0.6f) / 0.4f).coerceIn(0f, 1f)
+        val flash = if (light in 0.01f..0.99f) 1f + 0.6f * sin(light * Math.PI.toFloat()) else 1f
+        val breathe = 0.85f + 0.15f * sin(phase * 3)
+        val a = (150 * light * flash * breathe).toInt().coerceIn(0, 255)
         glow.shader = RadialGradient(
-            cx, cy, r, intArrayOf(Color.argb(150, 166, 107, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
+            cx, cy, r, intArrayOf(Color.argb(a, 166, 107, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
         )
         canvas.save()
         canvas.scale(1f, 0.16f, cx, cy)

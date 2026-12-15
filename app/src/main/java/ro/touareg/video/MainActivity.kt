@@ -14,6 +14,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -47,13 +48,18 @@ class MainActivity : Activity() {
 
     private val dp get() = resources.displayMetrics.density
     private fun px(v: Int) = (v * dp).toInt()
+    private val ui by lazy { ExelisUi(this) }
+    private lateinit var column: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
+        if (savedInstanceState == null && !OnboardingActivity.isDone(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
 
-        val column = LinearLayout(this).apply {
+        column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(20), px(24), px(20), px(28))
         }
@@ -64,9 +70,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         header.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_launcher_foreground)
-            background = rounded(Color.parseColor("#120D1F"), px(12), line)
-        }, LinearLayout.LayoutParams(px(40), px(40)))
+            setImageResource(R.drawable.app_logo)
+        }, LinearLayout.LayoutParams(px(44), px(44)))
         val names = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(12), 0, 0, 0)
@@ -80,6 +85,14 @@ class MainActivity : Activity() {
         column.addView(label("Touareg", 34f, text, bold = true).apply { setPadding(0, px(22), 0, 0) })
         readyLabel = label("", 14f, ok, mono = true).also { column.addView(it) }
         column.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, px(210)))
+        column.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            addView(ui.plate(), LinearLayout.LayoutParams(WRAP_CONTENT, px(46)))
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(label("Proprietar: ${ExelisUi.OWNER}", 13f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, px(8), 0, 0)
+        })
         column.addView(label("Glisează pe mașină ca s-o rotești", 12f, muted).apply { gravity = Gravity.CENTER })
 
         column.addView(space(18))
@@ -87,12 +100,8 @@ class MainActivity : Activity() {
         // Plăcile de stare, două câte două.
         locationRow = tile(column, "GPS telefon") { requestPermissions(permissions, 1) }
         speedRow = tile(column, "Viteza mașinii") { requestPermissions(permissions, 1) }
-        val (testTile, youtubeTile) = pairOf(column)
-        testButton = tileInto(testTile, "Mod test acasă") {
-            if (ParkingGuard.testMinutesLeft(this) > 0) ParkingGuard.stopTestMode(this)
-            else ParkingGuard.startTestMode(this)
-            refresh()
-        }
+        val (autoTile, youtubeTile) = pairOf(column)
+        tileInto(autoTile, "Android Auto") { ExelisUi.openAndroidAuto(this) }.text = "Setări →"
         tileInto(youtubeTile, "Cont YouTube") {
             startActivity(Intent(this, SignInActivity::class.java))
         }.text = "Conectează-te →"
@@ -101,14 +110,44 @@ class MainActivity : Activity() {
         column.addView(button("Dă acces la locație și viteză", primary = true) {
             requestPermissions(permissions, 1)
         })
-        column.addView(space(16))
-        testHint = label("", 12f, muted).apply { gravity = Gravity.CENTER }.also { column.addView(it) }
-
-        setContentView(ScrollView(this).apply {
-            setBackgroundColor(bg)
-            isFillViewport = true
-            addView(column)
+        column.addView(space(10))
+        column.addView(button("Ghid de pornire", primary = false) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
         })
+        column.addView(space(16))
+        // Mod test: doar pentru emulatorul de pe PC; ascuns, se pornește cu apăsare lungă pe „Made by”.
+        testButton = label("", 13f, accent, bold = true, mono = true).apply { gravity = Gravity.CENTER }
+            .also { column.addView(it) }
+        testHint = label("", 12f, muted).apply { gravity = Gravity.CENTER }.also { column.addView(it) }
+        column.addView(ui.madeBy(
+            onClick = { startActivity(Intent(this, AboutActivity::class.java)) },
+            onLongClick = {
+                if (ParkingGuard.testMinutesLeft(this) > 0) ParkingGuard.stopTestMode(this)
+                else ParkingGuard.startTestMode(this)
+                refresh()
+            },
+        ))
+
+        setContentView(FrameLayout(this).apply {
+            addView(AuroraView(this@MainActivity), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(ScrollView(this@MainActivity).apply {
+                isFillViewport = true
+                addView(column)
+            }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        })
+        if (savedInstanceState == null) animateIn()
+    }
+
+    /** La deschidere, totul urcă pe rând în ecran. */
+    private fun animateIn() {
+        for (i in 0 until column.childCount) {
+            val v = column.getChildAt(i)
+            if (v is HeroCarView) continue
+            v.alpha = 0f
+            v.translationY = px(24).toFloat()
+            v.animate().alpha(1f).translationY(0f).setStartDelay(80L + i * 45L).setDuration(450)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(2f)).start()
+        }
     }
 
     private var pendingRow: LinearLayout? = null
@@ -144,7 +183,13 @@ class MainActivity : Activity() {
         box.minimumHeight = px(92)
         box.isClickable = true
         box.isFocusable = true
-        box.setOnClickListener { onClick() }
+        box.setOnClickListener {
+            it.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90).withEndAction {
+                it.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
+            }.start()
+            onClick()
+        }
         box.addView(label(title.uppercase(), 11f, muted, bold = true, mono = true))
         return label("", 15f, text, bold = true).also { box.addView(it) }
     }
@@ -171,10 +216,10 @@ class MainActivity : Activity() {
         readyLabel.setTextColor(if (location) ok else warn)
 
         val left = ParkingGuard.testMinutesLeft(this)
-        testButton.text = if (left > 0) "Pornit · $left min" else "Oprit"
-        testButton.setTextColor(if (left > 0) accent else text)
-        testHint.text = if (left > 0) "Video merge și fără viteză. Se oprește singur." else
-            "Pentru probe cu emulatorul de pe PC, unde nu există viteză. Nu-l folosi în mașină."
+        testButton.visibility = if (left > 0) View.VISIBLE else View.GONE
+        testHint.visibility = testButton.visibility
+        testButton.text = "Mod test pornit · $left min"
+        testHint.text = "Doar pentru emulatorul de pe PC. Apasă lung pe „Made by” ca să-l oprești."
     }
 
     // ---- Piese de interfață ----

@@ -22,7 +22,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.Exelis">
 
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
@@ -47,6 +47,14 @@
             android:exported="false"
             android:label="@string/sign_in"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
 
         <activity
             android:name=".MainActivity"
