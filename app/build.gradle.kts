@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -18,14 +20,14 @@ android {
     // Cheia de semnare NU e in repo (repo-ul e public).
     // Pe calculator: keystore/keystore.properties + keystore/exelis-auto-release.jks (folder ignorat de git).
     // Pe GitHub: secretele SIGNING_KEYSTORE_BASE64 si SIGNING_PASSWORD (vezi .github/workflows/build.yml).
-    val signingProps = java.util.Properties().apply {
+    val signingProps = Properties().apply {
         val f = rootProject.file("keystore/keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
     val signingStore = System.getenv("SIGNING_KEYSTORE") ?: signingProps.getProperty("storeFile")
     val signingPass = System.getenv("SIGNING_PASSWORD") ?: signingProps.getProperty("password")
     val hasSigningKey = !signingStore.isNullOrBlank() && !signingPass.isNullOrBlank() &&
-        rootProject.file(signingStore!!).exists()
+        rootProject.file(signingStore).exists()
 
     signingConfigs {
         if (hasSigningKey) {
