@@ -18,7 +18,20 @@ jobs:
           java-version: 17
       # Runner-ul ubuntu-latest are deja Android SDK instalat (ANDROID_HOME).
       - uses: gradle/actions/setup-gradle@v4
+      - name: Cheia de semnare (din GitHub Secrets)
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            mkdir -p keystore
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > keystore/exelis-auto-release.jks
+            echo "SIGNING_KEYSTORE=keystore/exelis-auto-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Lipseste secretul SIGNING_KEYSTORE_BASE64: APK-ul e semnat doar cu cheia de debug."
+          fi
       - name: Build
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleRelease
@@ -26,6 +39,7 @@ jobs:
         with:
           name: TouaregVideo-apk
           path: app/build/outputs/apk/release/*.apk
+          retention-days: 1
 
       - name: Release (APK descărcabil direct)
         if: github.ref == 'refs/heads/main'
