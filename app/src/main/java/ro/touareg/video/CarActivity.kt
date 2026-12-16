@@ -1,0 +1,144 @@
+package ro.touareg.video
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.TextView
+
+/**
+ * Ecranul din mașină, ca activitate obișnuită (modelul CarBridge): Android Auto
+ * o arată pe ecranul mașinii pe Android 15+. YouTube pentru telefon, cu degetul.
+ * Video-ul se acoperă cât timp mașina merge (după GPS-ul telefonului); sunetul continuă.
+ */
+class CarActivity : Activity() {
+
+    private lateinit var web: WebView
+    private lateinit var cover: TextView
+    private val handler = Handler(Looper.getMainLooper())
+    private var kmh: Float? = null
+    private var fixAt = 0L
+    private var stillSince = 0L
+    private var gpsOn = false
+
+    private val listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            if (!location.hasSpeed()) return
+            kmh = location.speed * 3.6f
+            fixAt = SystemClock.elapsedRealtime()
+            evaluate()
+        }
+        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderDisabled(provider: String) = Unit
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            evaluate()
+            handler.postDelayed(this, 1_000)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this).apply {
+            WebSetup.configure(this)
+            WebSetup.identifyAsChrome(this)
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            setBackgroundColor(ExelisUi.BG)
+        }
+        cover = TextView(this).apply {
+            setBackgroundColor(ExelisUi.BG)
+            setTextColor(Color.WHITE)
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            isClickable = true
+        }
+        setContentView(FrameLayout(this).apply {
+            addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(cover, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        })
+        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl("https://m.youtube.com/")
+        showCover(getString(R.string.blocked_unknown))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        listen()
+        handler.post(tick)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(tick)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (gpsOn) getSystemService(LocationManager::class.java).removeUpdates(listener)
+        web.destroy()
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun listen() {
+        if (gpsOn) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            showCover(getString(R.string.permissions_needed))
+            return
+        }
+        val manager = getSystemService(LocationManager::class.java)
+        if (LocationManager.GPS_PROVIDER !in manager.allProviders) return
+        try {
+            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, listener, Looper.getMainLooper())
+            gpsOn = true
+        } catch (_: RuntimeException) {
+        }
+    }
+
+    /** Doar cu mașina oprită (sub 5 km/h, 2 secunde la rând). Fără viteză: blocat. */
+    private fun evaluate() {
+        val now = SystemClock.elapsedRealtime()
+        val testing = ParkingGuard.testMinutesLeft(this) > 0
+        val speed = kmh?.takeIf { now - fixAt < 10_000 }
+        val still = speed?.let { it < 5f }
+        if (still == true) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
+        when {
+            testing || (still == true && now - stillSince >= 2_000) -> cover.visibility = View.GONE
+            still == false -> showCover(getString(R.string.blocked_moving))
+            still == null -> showCover(getString(R.string.blocked_unknown))
+        }
+    }
+
+    private fun showCover(message: String) {
+        cover.text = message
+        cover.visibility = View.VISIBLE
+    }
+}
