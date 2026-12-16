@@ -50,6 +50,9 @@ class MainActivity : Activity() {
     private fun px(v: Int) = (v * dp).toInt()
     private val ui by lazy { ExelisUi(this) }
     private lateinit var column: LinearLayout
+    private lateinit var hero: HeroCarView
+    private lateinit var plateBox: LinearLayout
+    private lateinit var ownerLabel: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,15 +87,19 @@ class MainActivity : Activity() {
         // Mașina, în centru: se rotește singură, o învârți cu degetul.
         column.addView(label("Touareg", 34f, text, bold = true).apply { setPadding(0, px(22), 0, 0) })
         readyLabel = label("", 14f, ok, mono = true).also { column.addView(it) }
-        column.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, px(210)))
-        column.addView(LinearLayout(this).apply {
+        hero = HeroCarView(this)
+        column.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, px(210)))
+        plateBox = LinearLayout(this).apply {
             gravity = Gravity.CENTER
-            addView(ui.plate(), LinearLayout.LayoutParams(WRAP_CONTENT, px(46)))
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        column.addView(label("Proprietar: ${ExelisUi.OWNER}", 13f, muted).apply {
+            setOnClickListener { openProfile() }
+        }
+        column.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        ownerLabel = label("", 13f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, px(8), 0, 0)
-        })
+            setOnClickListener { openProfile() }
+        }
+        column.addView(ownerLabel)
         column.addView(label("Glisează pe mașină ca s-o rotești", 12f, muted).apply { gravity = Gravity.CENTER })
 
         column.addView(space(18))
@@ -102,9 +109,21 @@ class MainActivity : Activity() {
         speedRow = tile(column, "Viteza mașinii") { requestPermissions(permissions, 1) }
         val (autoTile, youtubeTile) = pairOf(column)
         tileInto(autoTile, "Android Auto") { ExelisUi.openAndroidAuto(this) }.text = "Setări →"
-        tileInto(youtubeTile, "Cont YouTube") {
-            startActivity(Intent(this, SignInActivity::class.java))
-        }.text = "Conectează-te →"
+        tileInto(youtubeTile, "Mașina mea") { openProfile() }.text = "Număr, culoare →"
+
+        column.addView(space(12))
+        // Contul YouTube: clar ce face și de ce merită.
+        val account = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(14), px(16), px(16))
+            background = rounded(card, px(18), line)
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, SignInActivity::class.java)) }
+        }
+        account.addView(label("CONTUL TĂU YOUTUBE", 11f, muted, bold = true, mono = true))
+        account.addView(label("Conectează-te cu contul tău Google →", 15f, text, bold = true))
+        account.addView(label("Vezi în mașină abonamentele, playlisturile și recomandările tale. Dacă ai YouTube Premium, merge fără reclame. O faci o singură dată, de pe telefon.", 13f, muted))
+        column.addView(account)
 
         column.addView(space(18))
         column.addView(button("Dă acces la locație și viteză", primary = true) {
@@ -197,7 +216,14 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        plateBox.removeAllViews()
+        plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(46)))
+        val owner = CarProfile.owner(this)
+        ownerLabel.text = if (owner.isBlank()) "Atinge ca să-ți pui numărul și numele" else "Proprietar: $owner"
+        hero.refreshPaint()
     }
+
+    private fun openProfile() = startActivity(Intent(this, CarProfileActivity::class.java))
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, perms, results)

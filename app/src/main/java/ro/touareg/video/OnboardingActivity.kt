@@ -43,7 +43,7 @@ class OnboardingActivity : Activity() {
     private lateinit var next: TextView
     private lateinit var back: TextView
     private var step = 0
-    private val steps = 4
+    private val steps = 5
     private var locationStatus: TextView? = null
     private var direction = 1
     private var pulse: android.animation.AnimatorSet? = null
@@ -136,9 +136,10 @@ class OnboardingActivity : Activity() {
         pulse = null
         when (step) {
             0 -> welcome()
-            1 -> location()
-            2 -> androidAuto()
-            3 -> carScreen()
+            1 -> myCar()
+            2 -> location()
+            3 -> androidAuto()
+            4 -> carScreen()
         }
         animateIn()
     }
@@ -223,20 +224,33 @@ class OnboardingActivity : Activity() {
         body.addView(ImageView(this).apply { setImageResource(R.drawable.app_logo) },
             LinearLayout.LayoutParams(ui.px(84), ui.px(84)))
         title("BUN VENIT", "YouTube on Touareg",
-            "YouTube pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 3 pași de pregătire. Durează un minut.")
+            "YouTube pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 4 pași de pregătire. Durează un minut.")
         body.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, ui.px(170)))
-        body.addView(LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            addView(ui.plate(), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(46)))
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        body.addView(ui.label("Proprietar: ${ExelisUi.OWNER}", 13f, MUTED).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, ui.px(8), 0, 0)
+    }
+
+    private fun myCar() {
+        title("PASUL 1 DIN 4", "Mașina ta",
+            "Pune-ți numărul și alege culoarea Touareg-ului tău. Le poți schimba oricând din „Mașina mea”.")
+        val hero = HeroCarView(this)
+        body.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, ui.px(160)))
+        val plateBox = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        fun drawPlate() {
+            plateBox.removeAllViews()
+            plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(46)))
+        }
+        drawPlate()
+        body.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        body.addView(ui.space(16))
+        var lastPaint = CarProfile.paint(this).key
+        body.addView(CarProfile.editor(this, ui) {
+            drawPlate()
+            val now = CarProfile.paint(this).key
+            if (now != lastPaint) { lastPaint = now; hero.refreshPaint() }
         })
     }
 
     private fun location() {
-        title("PASUL 1 DIN 3", "Locația",
+        title("PASUL 2 DIN 4", "Locația",
             "Aplicația trebuie să știe când mașina e oprită. Ia viteza din mașină, iar dacă mașina nu o dă, din GPS-ul telefonului.")
         list(
             "Apasă butonul de mai jos.",
@@ -255,7 +269,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun androidAuto() {
-        title("PASUL 2 DIN 3", "Android Auto",
+        title("PASUL 3 DIN 4", "Android Auto",
             "Android Auto arată în mașină doar aplicațiile din Magazin Play. O bifă din setările lui îi spune să arate și aplicația noastră.")
         list(
             "Apasă „Deschide Android Auto” mai jos.",
@@ -273,16 +287,20 @@ class OnboardingActivity : Activity() {
     }
 
     private fun carScreen() {
-        title("PASUL 3 DIN 3", "În mașină",
+        title("PASUL 4 DIN 4", "În mașină",
             "Conectează telefonul la Touareg prin cablu. Aplicația apare pe ecranul mașinii, cu iconița Exelis.")
         list(
             "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează YouTube on Touareg.",
-            "Prima dată, mașina îți cere acces la viteză. Acceptă.",
+            "Apasă iconița pe ecranul mașinii. Telefonul poate sta în buzunar.",
             "Video merge cu mașina oprită. În mers imaginea se ascunde, sunetul continuă.",
         )
         body.addView(ui.space(14))
         body.addView(ui.button("Deschide Android Auto", primary = false) { ExelisUi.openAndroidAuto(this) })
-        note("Pentru filme din contul tău, conectează-te la YouTube din aplicație (placa „Cont YouTube”).")
+        body.addView(ui.space(10))
+        body.addView(ui.button("Conectează-te cu contul tău YouTube", primary = false) {
+            startActivity(android.content.Intent(this, SignInActivity::class.java))
+        })
+        note("Opțional. Cu contul tău vezi în mașină abonamentele și recomandările tale, iar dacă ai YouTube Premium, fără reclame.")
     }
 
     private fun refreshLocation() {

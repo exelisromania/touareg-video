@@ -23,7 +23,7 @@ import kotlin.math.sin
 class HeroCarView(context: Context) : FrameLayout(context) {
 
     private val car = ImageView(context).apply {
-        setImageResource(R.drawable.touareg_hero)
+        setImageResource(CarProfile.paint(context).image)
         scaleType = ImageView.ScaleType.FIT_CENTER
         adjustViewBounds = true
         contentDescription = "Touareg, glisează ca să-l rotești"
@@ -56,6 +56,15 @@ class HeroCarView(context: Context) : FrameLayout(context) {
         setWillNotDraw(false)
         clipChildren = false
         addView(car, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+    }
+
+    /** Schimbă culoarea cu o mică „trecere”. */
+    fun refreshPaint() {
+        val res = CarProfile.paint(context).image
+        car.animate().alpha(0f).setDuration(120).withEndAction {
+            car.setImageResource(res)
+            car.animate().alpha(1f).setDuration(220).start()
+        }.start()
     }
 
     override fun onAttachedToWindow() {

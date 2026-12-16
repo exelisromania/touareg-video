@@ -30,8 +30,6 @@ class ExelisUi(private val context: Context) {
         val OK = Color.parseColor("#34D399")
         val WARN = Color.parseColor("#F5B44A")
 
-        const val PLATE = "B 666 GSP"
-        const val OWNER = "Radu Andrei"
 
         private const val GEARHEAD = "com.google.android.projection.gearhead"
 
@@ -103,7 +101,7 @@ class ExelisUi(private val context: Context) {
     }
 
     /** Numărul de înmatriculare, ca pe plăcuța românească: banda UE albastră cu „RO”. */
-    fun plate(number: String = PLATE): LinearLayout {
+    fun plate(number: String): LinearLayout {
         val plate = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             background = rounded(Color.WHITE, px(6), Color.parseColor("#111111"), 2)
@@ -134,7 +132,7 @@ class ExelisUi(private val context: Context) {
         })
         plate.addView(band, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
         plate.addView(TextView(context).apply {
-            text = number
+            text = number.ifBlank { "+ NUMĂR" }
             textSize = 24f
             letterSpacing = 0.06f
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
