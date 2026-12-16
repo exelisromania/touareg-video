@@ -28,7 +28,7 @@ class OnboardingActivity : Activity() {
 
     companion object {
         private const val PREFS = "touareg"
-        private const val DONE = "onboarded"
+        private const val DONE = "onboarded_v2"
 
         fun isDone(context: Context) =
             context.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(DONE, false)
@@ -43,7 +43,7 @@ class OnboardingActivity : Activity() {
     private lateinit var next: TextView
     private lateinit var back: TextView
     private var step = 0
-    private val steps = 5
+    private val steps = 7
     private var locationStatus: TextView? = null
     private var direction = 1
     private var pulse: android.animation.AnimatorSet? = null
@@ -136,10 +136,12 @@ class OnboardingActivity : Activity() {
         pulse = null
         when (step) {
             0 -> welcome()
-            1 -> myCar()
-            2 -> location()
-            3 -> androidAuto()
-            4 -> carScreen()
+            1 -> myCar("plate")
+            2 -> myCar("owner")
+            3 -> myCar("paint")
+            4 -> location()
+            5 -> androidAuto()
+            6 -> carScreen()
         }
         animateIn()
     }
@@ -224,13 +226,19 @@ class OnboardingActivity : Activity() {
         body.addView(ImageView(this).apply { setImageResource(R.drawable.app_logo) },
             LinearLayout.LayoutParams(ui.px(84), ui.px(84)))
         title("BUN VENIT", "YouTube on Touareg",
-            "YouTube pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 4 pași de pregătire. Durează un minut.")
+            "YouTube pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 6 pași de pregătire. Durează un minut.")
         body.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, ui.px(170)))
     }
 
-    private fun myCar() {
-        title("PASUL 1 DIN 4", "Mașina ta",
-            "Pune-ți numărul și alege culoarea Touareg-ului tău. Le poți schimba oricând din „Mașina mea”.")
+    private fun myCar(part: String) {
+        when (part) {
+            "plate" -> title("PASUL 1 DIN 6", "Numărul mașinii",
+                "Scrie numărul de înmatriculare al Touareg-ului tău. Apare sub mașină, pe plăcuță.")
+            "owner" -> title("PASUL 2 DIN 6", "Proprietarul",
+                "Cum te cheamă? Numele apare sub mașină și în pagina „Despre”.")
+            else -> title("PASUL 3 DIN 6", "Culoarea",
+                "Alege culoarea de fabrică a mașinii tale. Touareg-ul se vopsește pe loc. Le poți schimba oricând din „Mașina mea”.")
+        }
         val hero = HeroCarView(this)
         body.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, ui.px(160)))
         val plateBox = LinearLayout(this).apply { gravity = Gravity.CENTER }
@@ -242,7 +250,7 @@ class OnboardingActivity : Activity() {
         body.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         body.addView(ui.space(16))
         var lastPaint = CarProfile.paint(this).key
-        body.addView(CarProfile.editor(this, ui) {
+        body.addView(CarProfile.editor(this, ui, setOf(part)) {
             drawPlate()
             val now = CarProfile.paint(this).key
             if (now != lastPaint) { lastPaint = now; hero.refreshPaint() }
@@ -250,7 +258,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun location() {
-        title("PASUL 2 DIN 4", "Locația",
+        title("PASUL 4 DIN 6", "Locația",
             "Aplicația trebuie să știe când mașina e oprită. Ia viteza din mașină, iar dacă mașina nu o dă, din GPS-ul telefonului.")
         list(
             "Apasă butonul de mai jos.",
@@ -269,7 +277,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun androidAuto() {
-        title("PASUL 3 DIN 4", "Android Auto",
+        title("PASUL 5 DIN 6", "Android Auto",
             "Android Auto arată în mașină doar aplicațiile din Magazin Play. O bifă din setările lui îi spune să arate și aplicația noastră.")
         list(
             "Apasă „Deschide Android Auto” mai jos.",
@@ -287,7 +295,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun carScreen() {
-        title("PASUL 4 DIN 4", "În mașină",
+        title("PASUL 6 DIN 6", "În mașină",
             "Conectează telefonul la Touareg prin cablu. Aplicația apare pe ecranul mașinii, cu iconița Exelis.")
         list(
             "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează YouTube on Touareg.",

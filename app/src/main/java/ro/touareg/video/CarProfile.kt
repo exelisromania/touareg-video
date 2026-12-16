@@ -48,19 +48,24 @@ object CarProfile {
     }
 
     /** Editorul: număr, proprietar, culori. onChange se cheamă la fiecare modificare. */
-    fun editor(context: Context, ui: ExelisUi, onChange: () -> Unit): LinearLayout {
+    fun editor(context: Context, ui: ExelisUi, parts: Set<String> = setOf("plate", "owner", "paint"), onChange: () -> Unit): LinearLayout {
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
-        col.addView(ui.label("NUMĂR DE ÎNMATRICULARE", 11f, ExelisUi.MUTED, bold = true, mono = true))
-        col.addView(field(context, ui, plate(context), "ex. B 123 ABC", caps = true, max = 12) {
-            save(context, plate = it); onChange()
-        })
-        col.addView(ui.space(12))
-        col.addView(ui.label("PROPRIETAR", 11f, ExelisUi.MUTED, bold = true, mono = true))
-        col.addView(field(context, ui, owner(context), "Numele tău", caps = false, max = 40) {
-            save(context, owner = it); onChange()
-        })
-        col.addView(ui.space(16))
+        if ("plate" in parts) {
+            col.addView(ui.label("NUMĂR DE ÎNMATRICULARE", 11f, ExelisUi.MUTED, bold = true, mono = true))
+            col.addView(field(context, ui, plate(context), "ex. B 123 ABC", caps = true, max = 12) {
+                save(context, plate = it); onChange()
+            })
+            col.addView(ui.space(12))
+        }
+        if ("owner" in parts) {
+            col.addView(ui.label("PROPRIETAR", 11f, ExelisUi.MUTED, bold = true, mono = true))
+            col.addView(field(context, ui, owner(context), "Numele tău", caps = false, max = 40) {
+                save(context, owner = it); onChange()
+            })
+            col.addView(ui.space(16))
+        }
+        if ("paint" !in parts) return col
         col.addView(ui.label("CULOAREA MAȘINII", 11f, ExelisUi.MUTED, bold = true, mono = true))
         val name = ui.label(paint(context).name, 15f, ExelisUi.TEXT, bold = true)
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, ui.px(6), 0, ui.px(6)) }
