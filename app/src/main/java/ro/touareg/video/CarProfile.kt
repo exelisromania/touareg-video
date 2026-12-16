@@ -76,7 +76,19 @@ object CarProfile {
                 contentDescription = p.name
                 setOnClickListener { save(context, paint = p.key); name.text = p.name; mark(); onChange() }
             }
-            row.addView(dot, LinearLayout.LayoutParams(ui.px(40), ui.px(40)).apply { rightMargin = ui.px(12) })
+            val cell = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setOnClickListener { dot.performClick() }
+            }
+            cell.addView(dot, LinearLayout.LayoutParams(ui.px(40), ui.px(40)).apply { bottomMargin = ui.px(6) })
+            cell.addView(TextView(context).apply {
+                text = p.name.replace(" ", "\n")
+                textSize = 10f
+                gravity = Gravity.CENTER
+                setTextColor(ExelisUi.MUTED)
+            })
+            row.addView(cell, LinearLayout.LayoutParams(ui.px(76), WRAP_CONTENT))
             dots += p to dot
         }
         col.addView(HorizontalScrollView(context).apply {

@@ -219,7 +219,8 @@ class MainActivity : Activity() {
         plateBox.removeAllViews()
         plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(46)))
         val owner = CarProfile.owner(this)
-        ownerLabel.text = if (owner.isBlank()) "Atinge ca să-ți pui numărul și numele" else "Proprietar: $owner"
+        val paint = CarProfile.paint(this).name
+        ownerLabel.text = (if (owner.isBlank()) "Atinge ca să-ți pui numărul și numele" else "Proprietar: $owner") + "\nCuloare: $paint"
         hero.refreshPaint()
     }
 
