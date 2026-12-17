@@ -133,6 +133,41 @@ class MainActivity : Activity() {
         column.addView(button("Ghid de pornire", primary = false) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         })
+        column.addView(space(10))
+
+        // Versiune + actualizare + despre, la vedere.
+        val ver = Updater.current(this)
+        val update = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(14), px(16), px(16))
+            background = rounded(card, px(18), line)
+        }
+        update.addView(label("VERSIUNEA $ver", 11f, muted, bold = true, mono = true))
+        val status = label("Atinge ca să cauți o versiune nouă", 14f, text, bold = true)
+        update.addView(status)
+        var found: Updater.Release? = null
+        update.isClickable = true
+        update.setOnClickListener {
+            val r = found
+            if (r != null) { Updater.install(this) { status.text = it }; return@setOnClickListener }
+            status.text = "Caut…"
+            Updater.check { rel ->
+                when {
+                    rel == null -> status.text = "Nu pot verifica acum. Încearcă mai târziu."
+                    Updater.isNewer(rel.version, ver) -> {
+                        found = rel
+                        status.text = "Versiune nouă: ${rel.version}. Atinge ca s-o instalezi →"
+                        status.setTextColor(accent)
+                    }
+                    else -> status.text = "Ai ultima versiune ($ver) ✓"
+                }
+            }
+        }
+        column.addView(update)
+        column.addView(space(10))
+        column.addView(button("Despre aplicație", primary = false) {
+            startActivity(Intent(this, AboutActivity::class.java))
+        })
         column.addView(space(16))
         // Mod test: doar pentru emulatorul de pe PC; ascuns, se pornește cu apăsare lungă pe „Made by”.
         testButton = label("", 13f, accent, bold = true, mono = true).apply { gravity = Gravity.CENTER }

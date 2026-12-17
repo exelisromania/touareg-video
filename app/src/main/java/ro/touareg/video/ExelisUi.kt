@@ -149,7 +149,7 @@ class ExelisUi(private val context: Context) {
         setPadding(0, px(10), 0, px(6))
         addView(ImageView(context).apply { setImageResource(R.drawable.ic_exelis_mark) },
             LinearLayout.LayoutParams(px(33), px(20)))
-        addView(label("MADE BY EXELIS CODE", 11f, MUTED, bold = true, mono = true).apply {
+        addView(label("MADE BY RADU ANDREI · EXELIS CODE", 11f, MUTED, bold = true, mono = true).apply {
             letterSpacing = 0.12f
             setPadding(px(10), 0, 0, 0)
         })

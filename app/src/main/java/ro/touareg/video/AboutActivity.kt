@@ -45,7 +45,7 @@ class AboutActivity : Activity() {
         val made = ui.card().apply { gravity = Gravity.CENTER_HORIZONTAL }
         made.addView(ImageView(this).apply { setImageResource(R.drawable.ic_exelis_mark) },
             LinearLayout.LayoutParams(ui.px(80), ui.px(48)))
-        made.addView(ui.label("MADE BY EXELIS CODE", 13f, ACCENT, bold = true, mono = true).apply {
+        made.addView(ui.label("MADE BY RADU ANDREI\nEXELIS CODE", 13f, ACCENT, bold = true, mono = true).apply {
             letterSpacing = 0.12f
             setPadding(0, ui.px(10), 0, 0)
         })
