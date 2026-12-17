@@ -149,7 +149,7 @@ class MainActivity : Activity() {
         update.isClickable = true
         update.setOnClickListener {
             val r = found
-            if (r != null) { Updater.install(this) { status.text = it }; return@setOnClickListener }
+            if (r != null) { Updater.install(this, r) { status.text = it }; return@setOnClickListener }
             status.text = "Caut…"
             Updater.check { rel ->
                 when {
