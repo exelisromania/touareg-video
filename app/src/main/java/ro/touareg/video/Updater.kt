@@ -21,7 +21,8 @@ import kotlin.concurrent.thread
  * actualizări conține doar fișierele .apk, nu și codul.
  */
 object Updater {
-    private const val LATEST = "https://api.github.com/repos/exelisromania/touareg-video-updates/releases/latest"
+    private const val BASE = "https://raw.githubusercontent.com/exelisromania/touareg-video-updates/main/"
+    private const val LATEST = BASE + "latest.json"
 
     data class Release(val version: String, val apkUrl: String)
 
@@ -34,18 +35,11 @@ object Updater {
         thread {
             val r = try {
                 val c = URL(LATEST).openConnection() as HttpURLConnection
-                c.setRequestProperty("Accept", "application/vnd.github+json")
                 c.connectTimeout = 10_000; c.readTimeout = 10_000
+                c.useCaches = false
                 if (c.responseCode != 200) null else {
                     val json = JSONObject(c.inputStream.bufferedReader().readText())
-                    val assets = json.getJSONArray("assets")
-                    var url: String? = null
-                    for (i in 0 until assets.length()) {
-                        val a = assets.getJSONObject(i)
-                        if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url")
-                    }
-                    val name = json.optString("name").ifBlank { json.getString("tag_name") }
-                    url?.let { Release(Regex("""\d+(\.\d+)+""").find(name)?.value ?: name, it) }
+                    Release(json.getString("version"), BASE + json.getString("apk"))
                 }
             } catch (_: Exception) { null }
             main.post { onResult(r) }
