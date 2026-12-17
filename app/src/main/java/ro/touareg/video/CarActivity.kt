@@ -17,7 +17,6 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
 
@@ -30,6 +29,17 @@ class CarActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var cover: TextView
+    private lateinit var root: FrameLayout
+    private var fullView: View? = null
+    private var fullCallback: WebChromeClient.CustomViewCallback? = null
+
+    private fun hideFull() {
+        fullView?.let { root.removeView(it) }
+        fullView = null
+        fullCallback?.onCustomViewHidden()
+        fullCallback = null
+        window.decorView.systemUiVisibility = 0
+    }
     private val handler = Handler(Looper.getMainLooper())
     private var kmh: Float? = null
     private var fixAt = 0L
@@ -57,12 +67,18 @@ class CarActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        web = WebView(this).apply {
-            WebSetup.configure(this)
-            WebSetup.identifyAsChrome(this)
-            webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
-            setBackgroundColor(ExelisUi.BG)
+        web = PlayerHolder.obtain(this)
+        web.webChromeClient = object : WebChromeClient() {
+            // Butonul de ecran complet din YouTube.
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                hideFull()
+                fullView = view
+                fullCallback = callback
+                root.addView(view, root.indexOfChild(cover), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            }
+            override fun onHideCustomView() = hideFull()
         }
         cover = TextView(this).apply {
             setBackgroundColor(ExelisUi.BG)
@@ -72,17 +88,16 @@ class CarActivity : Activity() {
             setPadding(48, 48, 48, 48)
             isClickable = true
         }
-        setContentView(FrameLayout(this).apply {
+        root = FrameLayout(this).apply {
             addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(cover, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        })
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl("https://m.youtube.com/")
+        }
+        setContentView(root)
+        try {
+            startForegroundService(android.content.Intent(this, PlayerHolder.PlaybackService::class.java))
+        } catch (_: RuntimeException) {
+        }
         showCover(getString(R.string.blocked_unknown))
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        web.saveState(outState)
     }
 
     override fun onResume() {
@@ -98,13 +113,18 @@ class CarActivity : Activity() {
 
     override fun onDestroy() {
         if (gpsOn) getSystemService(LocationManager::class.java).removeUpdates(listener)
-        web.destroy()
+        hideFull()
+        PlayerHolder.detach(this)
         super.onDestroy()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        when {
+            fullView != null -> hideFull()
+            web.canGoBack() -> web.goBack()
+            else -> super.onBackPressed()
+        }
     }
 
     @SuppressLint("MissingPermission")
