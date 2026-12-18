@@ -106,6 +106,20 @@ class CarActivity : Activity() {
         handler.post(tick)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (web.parent !== root) {
+            web = PlayerHolder.obtain(this)
+            root.addView(web, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
+    }
+
+    override fun onStop() {
+        hideFull()
+        PlayerHolder.detach(this)
+        super.onStop()
+    }
+
     override fun onPause() {
         handler.removeCallbacks(tick)
         super.onPause()
@@ -113,8 +127,6 @@ class CarActivity : Activity() {
 
     override fun onDestroy() {
         if (gpsOn) getSystemService(LocationManager::class.java).removeUpdates(listener)
-        hideFull()
-        PlayerHolder.detach(this)
         super.onDestroy()
     }
 

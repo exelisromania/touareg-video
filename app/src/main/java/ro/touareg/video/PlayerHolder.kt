@@ -5,7 +5,13 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Presentation
 import android.app.Service
+import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.ImageReader
+import android.widget.FrameLayout
 import android.content.Context
 import android.content.Intent
 import android.content.MutableContextWrapper
@@ -49,6 +55,7 @@ object PlayerHolder {
         if (existing != null) {
             wrapper?.baseContext = context
             (existing.parent as? ViewGroup)?.removeView(existing)
+            unpark()
             existing.onResume()
             existing.resumeTimers()
             return existing
@@ -72,17 +79,56 @@ object PlayerHolder {
         }
     }
 
-    /** Ecranul din mașină a dispărut: WebView-ul rămâne, cu sunetul pornit. */
+    private var parkDisplay: VirtualDisplay? = null
+    private var parkReader: ImageReader? = null
+    private var parkWindow: Presentation? = null
+
+    /**
+     * Ecranul din mașină a dispărut (Android Auto îl ascunde în mers): mutăm
+     * WebView-ul într-o fereastră invizibilă, pe un ecran virtual al nostru.
+     * Așa pagina rămâne „vizibilă” pentru Chrome și sunetul nu se oprește.
+     */
     fun detach(context: Context) {
         val w = web ?: return
         (w.parent as? ViewGroup)?.removeView(w)
-        wrapper?.baseContext = context.applicationContext
+        val app = context.applicationContext
+        try {
+            val width = 1280; val height = 720
+            val reader = parkReader ?: ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2).also {
+                it.setOnImageAvailableListener({ r -> r.acquireLatestImage()?.close() }, null)
+                parkReader = it
+            }
+            val display = parkDisplay ?: app.getSystemService(DisplayManager::class.java).createVirtualDisplay(
+                "TouaregAudio", width, height, 160, reader.surface,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
+            ).also { parkDisplay = it }
+            val window = parkWindow ?: Presentation(app, display.display).also {
+                it.setContentView(FrameLayout(it.context))
+                it.show()
+                parkWindow = it
+            }
+            wrapper?.baseContext = window.context
+            (window.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup)
+                .addView(w, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            w.onResume()
+            w.resumeTimers()
+        } catch (e: RuntimeException) {
+            android.util.Log.w("PlayerHolder", "nu pot ține pagina pornită", e)
+            wrapper?.baseContext = app
+        }
+    }
+
+    private fun unpark() {
+        parkWindow?.dismiss(); parkWindow = null
+        parkDisplay?.release(); parkDisplay = null
+        parkReader?.close(); parkReader = null
     }
 
     fun release(context: Context) {
         web?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         web = null
         wrapper = null
+        unpark()
         context.stopService(Intent(context, PlaybackService::class.java))
     }
 
