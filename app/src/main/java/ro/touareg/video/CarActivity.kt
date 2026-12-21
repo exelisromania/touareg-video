@@ -114,6 +114,12 @@ class CarActivity : Activity() {
         }
     }
 
+    override fun onStop() {
+        hideFull()
+        PlayerHolder.detach(this)
+        super.onStop()
+    }
+
     override fun onPause() {
         handler.removeCallbacks(tick)
         super.onPause()
@@ -121,9 +127,6 @@ class CarActivity : Activity() {
 
     override fun onDestroy() {
         if (gpsOn) getSystemService(LocationManager::class.java).removeUpdates(listener)
-        // Android Auto a închis ecranul (de ex. în mers): sunetul merge mai departe.
-        hideFull()
-        if (!isChangingConfigurations) PlayerHolder.detach(this)
         super.onDestroy()
     }
 
