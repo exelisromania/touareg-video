@@ -60,6 +60,16 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Player fără imagine în Android Auto. Oprit implicit: se pornește din aplicație. -->
+        <service
+            android:name=".MediaBridge$CarMediaService"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".Updater$InstallReceiver"
             android:exported="false" />

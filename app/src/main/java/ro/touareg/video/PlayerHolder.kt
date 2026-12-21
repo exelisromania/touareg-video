@@ -58,6 +58,7 @@ object PlayerHolder {
             unpark()
             existing.onResume()
             existing.resumeTimers()
+            MediaBridge.attach(context, existing)
             return existing
         }
         val ctx = MutableContextWrapper(context)
@@ -76,6 +77,7 @@ object PlayerHolder {
             }
             w.loadUrl("https://m.youtube.com/")
             web = w
+            MediaBridge.attach(context, w)
         }
     }
 
@@ -129,6 +131,7 @@ object PlayerHolder {
         web = null
         wrapper = null
         unpark()
+        MediaBridge.release()
         context.stopService(Intent(context, PlaybackService::class.java))
     }
 
@@ -151,6 +154,7 @@ object PlayerHolder {
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText("YouTube rulează în mașină")
                 .setOngoing(true)
+                .setStyle(Notification.MediaStyle().setMediaSession(MediaBridge.session(this).sessionToken))
                 .addAction(Notification.Action.Builder(null, "Oprește", stop).build())
                 .build()
             startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)

@@ -165,6 +165,26 @@ class MainActivity : Activity() {
         }
         column.addView(update)
         column.addView(space(10))
+        // Player fără imagine în Android Auto (experimental, se poate opri oricând).
+        val player = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(14), px(16), px(16))
+            background = rounded(card, px(18), line)
+            isClickable = true
+        }
+        player.addView(label("PLAYER ÎN MAȘINĂ · EXPERIMENTAL", 11f, muted, bold = true, mono = true))
+        val playerState = label("", 14f, text, bold = true)
+        player.addView(playerState)
+        player.addView(label("În D, Android Auto ascunde clipul. Cu playerul pornit, vezi pe ecranul mașinii titlul și butoanele pauză / următorul, fără imagine. Dacă aplicația dispare din lista Android Auto, oprește-l de aici.", 13f, muted))
+        fun showPlayer() {
+            val on = MediaBridge.carPlayerOn(this)
+            playerState.text = if (on) "Pornit ✓  (atinge ca să-l oprești)" else "Oprit  (atinge ca să-l pornești)"
+            playerState.setTextColor(if (on) accent else text)
+        }
+        showPlayer()
+        player.setOnClickListener { MediaBridge.setCarPlayer(this, !MediaBridge.carPlayerOn(this)); showPlayer() }
+        column.addView(player)
+        column.addView(space(10))
         column.addView(button("Despre aplicație", primary = false) {
             startActivity(Intent(this, AboutActivity::class.java))
         })
