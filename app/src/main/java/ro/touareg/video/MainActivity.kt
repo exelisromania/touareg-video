@@ -79,7 +79,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(px(12), 0, 0, 0)
         }
-        names.addView(label("Exelis Drive", 18f, text, bold = true))
+        names.addView(label("Exelis CarView", 18f, text, bold = true))
         names.addView(label("by Exelis Code", 12f, accent, mono = true))
         header.addView(names)
         column.addView(header)

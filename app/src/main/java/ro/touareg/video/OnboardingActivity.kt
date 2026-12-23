@@ -225,7 +225,7 @@ class OnboardingActivity : Activity() {
         body.addView(ui.space(30))
         body.addView(ImageView(this).apply { setImageResource(R.drawable.app_logo) },
             LinearLayout.LayoutParams(ui.px(84), ui.px(84)))
-        title("BUN VENIT", "Exelis Drive",
+        title("BUN VENIT", "Exelis CarView",
             "Clipurile tale pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 6 pași de pregătire. Durează un minut.")
         body.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, ui.px(170)))
     }
@@ -298,7 +298,7 @@ class OnboardingActivity : Activity() {
         title("PASUL 6 DIN 6", "În mașină",
             "Conectează telefonul la Touareg prin cablu. Aplicația apare pe ecranul mașinii, cu iconița Exelis.")
         list(
-            "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează Exelis Drive.",
+            "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează Exelis CarView.",
             "Apasă iconița pe ecranul mașinii. Telefonul poate sta în buzunar.",
             "Video merge cu mașina oprită. În mers imaginea se ascunde, sunetul continuă.",
         )
