@@ -168,86 +168,14 @@ class MainActivity : Activity() {
         speedRow = tile(column, "Viteza mașinii") { requestPermissions(permissions, 1) }
         val (autoTile, youtubeTile) = pairOf(column)
         tileInto(autoTile, "Android Auto") { ExelisUi.openAndroidAuto(this) }.text = "Setări →"
-        tileInto(youtubeTile, "Mașina mea") { openProfile() }.text = "Număr, culoare →"
-
-        column.addView(space(12))
-        // Contul Google: clar ce face și de ce merită.
-        val account = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(16), px(14), px(16), px(16))
-            background = rounded(card, px(18), line)
-            isClickable = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, SignInActivity::class.java)) }
-        }
-        account.addView(label("CONTUL TĂU GOOGLE", 11f, muted, bold = true, mono = true))
-        account.addView(label("Conectează-te cu contul tău Google →", 15f, text, bold = true))
-        account.addView(label("Abonamentele și playlisturile tale, în mașină. Cu Premium, fără reclame. Se face o singură dată.", 13f, muted))
-        column.addView(account)
+        tileInto(youtubeTile, "Setări") { startActivity(Intent(this, SettingsActivity::class.java)) }.text = "Mașină, cont, versiune →"
 
         column.addView(space(16))
         grantButton = button("Dă acces la locație și viteză", primary = true) {
             requestPermissions(permissions, 1)
         }.also { column.addView(it) }
         grantSpace = space(10).also { column.addView(it) }
-        column.addView(button("Ghid de pornire", primary = false) {
-            startActivity(Intent(this, OnboardingActivity::class.java))
-        })
-        column.addView(space(10))
-
-        // Versiune + actualizare + despre, la vedere.
-        val ver = Updater.current(this)
-        val update = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(16), px(14), px(16), px(16))
-            background = rounded(card, px(18), line)
-        }
-        update.addView(label("VERSIUNEA $ver", 11f, muted, bold = true, mono = true))
-        val status = label("Caută actualizări", 14f, text, bold = true)
-        update.addView(status)
-        var found: Updater.Release? = null
-        update.isClickable = true
-        update.setOnClickListener {
-            val r = found
-            if (r != null) { Updater.install(this, r) { status.text = it }; return@setOnClickListener }
-            status.text = "Caut…"
-            Updater.check { rel ->
-                when {
-                    rel == null -> status.text = "Nu pot verifica acum. Încearcă mai târziu."
-                    Updater.isNewer(rel.version, ver) -> {
-                        found = rel
-                        status.text = "Versiune nouă: ${rel.version}. Atinge ca s-o instalezi →"
-                        status.setTextColor(accent)
-                    }
-                    else -> status.text = "Ai ultima versiune ($ver) ✓"
-                }
-            }
-        }
-        column.addView(update)
-        column.addView(space(10))
-        // Player fără imagine în Android Auto (experimental, se poate opri oricând).
-        val player = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(16), px(14), px(16), px(16))
-            background = rounded(card, px(18), line)
-            isClickable = true
-        }
-        player.addView(label("PLAYER ÎN MAȘINĂ · EXPERIMENTAL", 11f, muted, bold = true, mono = true))
-        val playerState = label("", 14f, text, bold = true)
-        player.addView(playerState)
-        player.addView(label("În mers, pe ecranul mașinii: titlul și butoanele, fără imagine. Dacă aplicația dispare din Android Auto, oprește-l de aici.", 13f, muted))
-        fun showPlayer() {
-            val on = MediaBridge.carPlayerOn(this)
-            playerState.text = if (on) "Pornit ✓" else "Oprit · atinge ca să-l pornești"
-            playerState.setTextColor(if (on) accent else text)
-        }
-        showPlayer()
-        player.setOnClickListener { MediaBridge.setCarPlayer(this, !MediaBridge.carPlayerOn(this)); showPlayer() }
-        column.addView(player)
-        column.addView(space(10))
-        column.addView(button("Despre aplicație", primary = false) {
-            startActivity(Intent(this, AboutActivity::class.java))
-        })
-        column.addView(space(16))
+        column.addView(space(6))
         // Mod test: doar pentru emulatorul de pe PC; ascuns, se pornește cu apăsare lungă pe „Made by”.
         testButton = label("", 13f, accent, bold = true, mono = true).apply { gravity = Gravity.CENTER }
             .also { column.addView(it) }
