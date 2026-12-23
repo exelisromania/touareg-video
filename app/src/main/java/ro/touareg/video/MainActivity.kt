@@ -102,7 +102,7 @@ class MainActivity : Activity() {
         }
         header.addView(plateBox, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         column.addView(header)
-        column.addView(space(8))
+        column.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = px(8) })  // spațiu elastic: conținutul stă centrat pe ecran
 
         // Mașina, în centru: se rotește singură și o învârți cu degetul.
         hero = HeroCarView(this)
@@ -175,7 +175,7 @@ class MainActivity : Activity() {
             requestPermissions(permissions, 1)
         }.also { column.addView(it) }
         grantSpace = space(10).also { column.addView(it) }
-        column.addView(space(6))
+        column.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = px(6) })  // spațiu elastic: conținutul stă centrat pe ecran
         // Mod test: doar pentru emulatorul de pe PC; ascuns, se pornește cu apăsare lungă pe „Made by”.
         testButton = label("", 13f, accent, bold = true, mono = true).apply { gravity = Gravity.CENTER }
             .also { column.addView(it) }
@@ -193,7 +193,7 @@ class MainActivity : Activity() {
             addView(AuroraView(this@MainActivity), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(ScrollView(this@MainActivity).apply {
                 isFillViewport = true
-                addView(column)
+                addView(column, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         })
         if (savedInstanceState == null) animateIn()
