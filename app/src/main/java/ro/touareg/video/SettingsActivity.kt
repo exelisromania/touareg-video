@@ -17,7 +17,6 @@ import android.widget.TextView
 class SettingsActivity : Activity() {
 
     private val ui by lazy { ExelisUi(this) }
-    private lateinit var playerSub: TextView
     private lateinit var updateSub: TextView
     private lateinit var accountSub: TextView
     private var found: Updater.Release? = null
@@ -36,7 +35,6 @@ class SettingsActivity : Activity() {
         col.addView(group("MAȘINA").apply {
             row(this, "Mașina mea", "Număr, proprietar, culoare") { startActivity(Intent(this@SettingsActivity, CarProfileActivity::class.java)) }
             row(this, "Android Auto", "Setările Android Auto de pe telefon") { ExelisUi.openAndroidAuto(this@SettingsActivity) }
-            playerSub = row(this, "Player în mașină · experimental", "") { togglePlayer() }
         })
         col.addView(ui.space(16))
         col.addView(group("CONT").apply {
@@ -53,7 +51,6 @@ class SettingsActivity : Activity() {
         col.addView(ui.space(12))
         col.addView(ui.madeBy())
 
-        showPlayer()
         setContentView(FrameLayout(this).apply {
             addView(AuroraView(this@SettingsActivity), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(ScrollView(this@SettingsActivity).apply { addView(col) })
@@ -102,17 +99,6 @@ class SettingsActivity : Activity() {
         val on = SignInActivity.isSignedIn()
         accountSub.text = if (on) "Conectat ✓ · abonamentele tale în mașină" else "Neconectat · atinge ca să te conectezi"
         accountSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)
-    }
-
-    private fun togglePlayer() {
-        MediaBridge.setCarPlayer(this, !MediaBridge.carPlayerOn(this))
-        showPlayer()
-    }
-
-    private fun showPlayer() {
-        val on = MediaBridge.carPlayerOn(this)
-        playerSub.text = if (on) "Pornit ✓ · titlul și butoanele în mers, fără imagine" else "Oprit · atinge ca să-l pornești"
-        playerSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)
     }
 
     private fun checkUpdate() {

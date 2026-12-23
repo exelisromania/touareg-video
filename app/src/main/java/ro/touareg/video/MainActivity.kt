@@ -69,6 +69,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Playerul media experimental înlocuia ecranul din mașină cu o listă goală („Niciun element”): îl oprim mereu.
+        if (MediaBridge.carPlayerOn(this)) MediaBridge.setCarPlayer(this, false)
         window.statusBarColor = bg
         window.navigationBarColor = bg
         if (savedInstanceState == null && !OnboardingActivity.isDone(this)) {
