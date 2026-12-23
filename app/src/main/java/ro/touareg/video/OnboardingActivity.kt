@@ -233,7 +233,7 @@ class OnboardingActivity : Activity() {
     private fun myCar(part: String) {
         when (part) {
             "plate" -> title("PASUL 1 DIN 6", "Numărul mașinii",
-                "Scrie numărul de înmatriculare al Touareg-ului tău. Apare sus, pe plăcuța cu steagul României.")
+                "Scrie numărul de înmatriculare al Touareg-ului tău. Apare sus, pe plăcuța mică.")
             "owner" -> title("PASUL 2 DIN 6", "Proprietarul",
                 "Cum te cheamă? Numele apare sub mașină și în pagina „Despre”.")
             else -> title("PASUL 3 DIN 6", "Culoarea",
@@ -244,7 +244,7 @@ class OnboardingActivity : Activity() {
         val plateBox = LinearLayout(this).apply { gravity = Gravity.CENTER }
         fun drawPlate() {
             plateBox.removeAllViews()
-            plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(46)))
+            plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(36)))
         }
         drawPlate()
         body.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))

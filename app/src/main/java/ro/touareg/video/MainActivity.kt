@@ -92,20 +92,17 @@ class MainActivity : Activity() {
         }
         names.addView(label("Exelis CarView", 20f, text, bold = true).apply { setPadding(0, 0, 0, 0) })
         names.addView(label("by Exelis Code", 12f, accent, mono = true).apply { setPadding(0, px(2), 0, 0) })
+        readyLabel = label("", 11f, ok, bold = true, mono = true).apply { setPadding(0, px(4), 0, 0) }
+        names.addView(readyLabel)
         header.addView(names, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        readyLabel = label("", 12f, ok, bold = true, mono = true).apply {
-            setPadding(px(10), px(5), px(10), px(5))
-        }
-        header.addView(readyLabel)
-        column.addView(header)
-
-        // Plăcuța de înmatriculare, sus, ca pe mașină.
+        // Plăcuța de înmatriculare, mică, sus în colț.
         plateBox = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, px(26), 0, 0)
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
             setOnClickListener { openProfile() }
         }
-        column.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        header.addView(plateBox, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        column.addView(header)
+        column.addView(space(8))
 
         // Mașina, în centru: se rotește singură și o învârți cu degetul.
         hero = HeroCarView(this)
@@ -335,7 +332,7 @@ class MainActivity : Activity() {
         refresh()
         ticker.post(nowTick)
         plateBox.removeAllViews()
-        plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(54)))
+        plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(28)))
         val owner = CarProfile.owner(this)
         val paint = CarProfile.paint(this).name
         ownerLabel.text = if (owner.isBlank()) "$paint · atinge ca să-ți pui numele" else "$owner · $paint"
@@ -377,10 +374,8 @@ class MainActivity : Activity() {
         locationRow.setTextColor(if (location) ok else warn)
         speedRow.text = if (speed) "● Activă" else "● Se cere în mașină"
         speedRow.setTextColor(if (speed) ok else warn)
-        readyLabel.text = if (location) "● GATA" else "● ACCES"
+        readyLabel.text = if (location) "● gata de drum" else "● dă acces la locație"
         readyLabel.setTextColor(if (location) ok else warn)
-        readyLabel.background = rounded(Color.argb(40, Color.red(if (location) ok else warn),
-            Color.green(if (location) ok else warn), Color.blue(if (location) ok else warn)), px(20), null)
         grantButton.visibility = if (location) View.GONE else View.VISIBLE
         grantSpace.visibility = grantButton.visibility
 

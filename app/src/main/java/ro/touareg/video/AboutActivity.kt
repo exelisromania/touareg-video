@@ -36,7 +36,7 @@ class AboutActivity : Activity() {
         car.addView(ui.label("MAȘINA", 11f, MUTED, bold = true, mono = true))
         car.addView(ui.label("Volkswagen Touareg · ${CarProfile.paint(this).name}", 17f, TEXT, bold = true))
         car.addView(ui.space(10))
-        car.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(46)))
+        car.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(36)))
         car.addView(ui.space(8))
         car.addView(ui.label("Proprietar: ${CarProfile.owner(this).ifBlank { "—" }}", 14f, TEXT))
         col.addView(car, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))

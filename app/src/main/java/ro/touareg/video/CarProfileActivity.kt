@@ -24,7 +24,7 @@ class CarProfileActivity : Activity() {
         val plateBox = LinearLayout(this).apply { gravity = Gravity.CENTER }
         fun drawPlate() {
             plateBox.removeAllViews()
-            plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(46)))
+            plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, ui.px(36)))
         }
         drawPlate()
         col.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))

@@ -23,14 +23,9 @@ class PlateView(context: Context, number: String) : View(context) {
     private val rest: String
 
     init {
-        val m = Regex("^([A-Z]{1,2})[\\s-]*(.*)$").find(raw)
-        if (raw.isNotEmpty() && m != null && m.groupValues[2].firstOrNull()?.isDigit() == true) {
-            county = m.groupValues[1]
-            rest = m.groupValues[2].replace(Regex("\\s+"), " ")
-        } else {
-            county = ""
-            rest = raw.ifEmpty { "+ NUMĂR" }
-        }
+        // Fără steag între județ și număr: doar textul, ca „B 666 GSP”.
+        county = ""
+        rest = raw.replace(Regex("\\s+"), " ").ifEmpty { "+ NUMĂR" }
         contentDescription = "Număr de înmatriculare ${raw.ifEmpty { "necompletat" }}"
     }
 
