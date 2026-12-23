@@ -96,6 +96,9 @@
             android:name=".CarActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density|uiMode"
             android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="ro.touareg.video.car"
+            android:excludeFromRecents="true"
             android:label="@string/app_name"
             android:resizeableActivity="true">
             <meta-data

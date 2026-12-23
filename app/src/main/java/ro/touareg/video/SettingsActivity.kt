@@ -47,6 +47,7 @@ class SettingsActivity : Activity() {
         col.addView(ui.space(16))
         col.addView(group("APLICAȚIA").apply {
             row(this, "Ghid de pornire", "Pașii de pregătire, de la capăt") { startActivity(Intent(this@SettingsActivity, OnboardingActivity::class.java)) }
+            row(this, "Jurnal mașină", "Ce s-a întâmplat pe ecranul din mașină (pentru depanare)") { CarLog.show(this@SettingsActivity) }
             updateSub = row(this, "Versiunea ${Updater.current(this@SettingsActivity)}", "Caută actualizări") { checkUpdate() }
             row(this, "Despre aplicație", "Exelis CarView · Exelis Code", last = true) { startActivity(Intent(this@SettingsActivity, AboutActivity::class.java)) }
         })

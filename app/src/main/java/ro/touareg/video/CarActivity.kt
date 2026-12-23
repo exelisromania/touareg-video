@@ -96,6 +96,7 @@ class CarActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CarLog.add(this, "deschis pe ecranul " + (display?.displayId ?: -1))
         web = PlayerHolder.obtain(this)
         web.webChromeClient = object : WebChromeClient() {
             // Butonul de ecran complet din YouTube.
@@ -131,12 +132,14 @@ class CarActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        CarLog.add(this, "vizibil (onResume)")
         listen()
         handler.post(tick)
     }
 
     override fun onStart() {
         super.onStart()
+        CarLog.add(this, "pornit (onStart)")
         // Repornim GPS-ul la fiecare revenire pe ecran, ca să nu rămână o viteză veche.
         if (gpsOn) {
             getSystemService(LocationManager::class.java).removeUpdates(listener)
@@ -150,6 +153,7 @@ class CarActivity : Activity() {
     }
 
     override fun onStop() {
+        CarLog.add(this, "ascuns (onStop)")
         hideFull()
         exitPseudoFull()
         PlayerHolder.detach(this)
@@ -157,11 +161,13 @@ class CarActivity : Activity() {
     }
 
     override fun onPause() {
+        CarLog.add(this, "pauză (onPause)")
         handler.removeCallbacks(tick)
         super.onPause()
     }
 
     override fun onDestroy() {
+        CarLog.add(this, "închis (onDestroy, finishing=$isFinishing)")
         if (gpsOn) getSystemService(LocationManager::class.java).removeUpdates(listener)
         super.onDestroy()
     }
@@ -215,6 +221,7 @@ class CarActivity : Activity() {
         if (!moving) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
         when {
             testing || (!moving && (speed == null || now - stillSince >= 2_000)) -> {
+                if (cover.visibility != View.GONE) CarLog.add(this, "imagine afișată (viteză: ${speed?.let { "%.0f km/h".format(it) } ?: "necunoscută"})")
                 cover.visibility = View.GONE
                 if (wasBlocked) {
                     wasBlocked = false
@@ -233,6 +240,7 @@ class CarActivity : Activity() {
     }
 
     private fun showCover(message: String) {
+        if (cover.visibility != View.VISIBLE || cover.text != message) CarLog.add(this, "imagine acoperită: " + message.substringBefore('\n'))
         wasBlocked = true
         cover.text = message
         cover.visibility = View.VISIBLE
