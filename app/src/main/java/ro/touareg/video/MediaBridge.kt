@@ -69,6 +69,7 @@ object MediaBridge {
     fun session(context: Context): MediaSession = session ?: MediaSession(context.applicationContext, "TouaregPlayer").also { s ->
         s.setCallback(object : MediaSession.Callback() {
             override fun onPlay() = run(PLAY)
+            override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) = run(PLAY)
             override fun onPause() = run(PAUSE)
             override fun onSkipToNext() = run(NEXT)
             override fun onSkipToPrevious() = run(PREV)
@@ -170,7 +171,14 @@ object MediaBridge {
         override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?) = BrowserRoot("root", null)
 
         override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaBrowser.MediaItem>>) {
-            result.sendResult(mutableListOf())
+            // Un singur rând, ca lista să nu fie goală: ce se aude acum.
+            val title = controller()?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+            val desc = android.media.MediaDescription.Builder()
+                .setMediaId("now")
+                .setTitle(title ?: "Nimic nu rulează acum")
+                .setSubtitle(if (title != null) "Atinge ca să continui" else "Pornește un clip din Exelis CarView, în P")
+                .build()
+            result.sendResult(mutableListOf(MediaBrowser.MediaItem(desc, MediaBrowser.MediaItem.FLAG_PLAYABLE)))
         }
     }
 }

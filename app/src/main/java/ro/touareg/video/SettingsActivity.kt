@@ -18,6 +18,7 @@ class SettingsActivity : Activity() {
 
     private val ui by lazy { ExelisUi(this) }
     private lateinit var updateSub: TextView
+    private lateinit var playerSub: TextView
     private lateinit var accountSub: TextView
     private var found: Updater.Release? = null
 
@@ -35,6 +36,7 @@ class SettingsActivity : Activity() {
         col.addView(group("MAȘINA").apply {
             row(this, "Mașina mea", "Număr, proprietar, culoare") { startActivity(Intent(this@SettingsActivity, CarProfileActivity::class.java)) }
             row(this, "Android Auto", "Setările Android Auto de pe telefon") { ExelisUi.openAndroidAuto(this@SettingsActivity) }
+            playerSub = row(this, "CarView Sunet · iconiță separată", "") { togglePlayer() }
         })
         col.addView(ui.space(16))
         col.addView(group("CONT").apply {
@@ -96,9 +98,22 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        showPlayer()
         val on = SignInActivity.isSignedIn()
         accountSub.text = if (on) "Conectat ✓ · abonamentele tale în mașină" else "Neconectat · atinge ca să te conectezi"
         accountSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)
+    }
+
+    private fun togglePlayer() {
+        MediaBridge.setCarPlayer(this, !MediaBridge.carPlayerOn(this))
+        showPlayer()
+    }
+
+    private fun showPlayer() {
+        val on = MediaBridge.carPlayerOn(this)
+        playerSub.text = if (on) "Pornit ✓ · în Android Auto apare și „CarView Sunet”: titlu și butoane în mers"
+            else "Oprit · atinge ca să apară și iconița „CarView Sunet”"
+        playerSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)
     }
 
     private fun checkUpdate() {

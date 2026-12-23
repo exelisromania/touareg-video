@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sound_label">CarView Sunet</string>
     <string name="app_name">Exelis CarView</string>
     <string name="sign_in">Conectare cu Google</string>
     <string name="notification_channel">Viteza mașinii</string>

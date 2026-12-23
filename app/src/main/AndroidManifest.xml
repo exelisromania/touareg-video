@@ -60,11 +60,15 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- Player fără imagine în Android Auto. Oprit implicit: se pornește din aplicație. -->
+        <!-- „CarView Sunet”: player fără imagine în Android Auto, cu nume și iconiță proprii, ca Android Auto
+             să-l arate ca iconiță separată, nu în locul ecranului video (așa fac și AutoTube / Pitstop Video).
+             Oprit implicit: se pornește din Setări. -->
         <service
             android:name=".MediaBridge$CarMediaService"
             android:enabled="false"
-            android:exported="true">
+            android:exported="true"
+            android:icon="@mipmap/ic_sound"
+            android:label="@string/sound_label">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
