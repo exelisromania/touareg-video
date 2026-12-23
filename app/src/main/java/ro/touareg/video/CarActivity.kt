@@ -137,6 +137,11 @@ class CarActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        // Repornim GPS-ul la fiecare revenire pe ecran, ca să nu rămână o viteză veche.
+        if (gpsOn) {
+            getSystemService(LocationManager::class.java).removeUpdates(listener)
+            gpsOn = false
+        }
         wasBlocked = true
         if (web.parent !== root) {
             web = PlayerHolder.obtain(this)
@@ -203,10 +208,13 @@ class CarActivity : Activity() {
         val now = SystemClock.elapsedRealtime()
         val testing = ParkingGuard.testMinutesLeft(this) > 0
         val speed = kmh?.takeIf { now - fixAt < 10_000 }
-        val still = speed?.let { it < 5f }
-        if (still == true) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
+        // Android Auto arată ecranul ăsta numai cu mașina în P. GPS-ul telefonului e o a doua
+        // siguranță: dacă vede clar mișcare, acoperim imaginea. Fără viteză (după mers GPS-ul
+        // poate întârzia), ne bazăm pe Android Auto, ca imaginea să revină imediat în P.
+        val moving = speed?.let { it >= 5f } ?: false
+        if (!moving) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
         when {
-            testing || (still == true && now - stillSince >= 2_000) -> {
+            testing || (!moving && (speed == null || now - stillSince >= 2_000)) -> {
                 cover.visibility = View.GONE
                 if (wasBlocked) {
                     wasBlocked = false
@@ -214,8 +222,7 @@ class CarActivity : Activity() {
                     if (fullView == null) web.evaluateJavascript(FULL_ON) { pseudoFull = it == "true" }
                 }
             }
-            still == false -> showCover(getString(R.string.blocked_moving))
-            still == null -> showCover(getString(R.string.blocked_unknown))
+            else -> showCover(getString(R.string.blocked_moving))
         }
     }
 
