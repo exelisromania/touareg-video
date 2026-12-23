@@ -38,6 +38,17 @@ class MainActivity : Activity() {
     private lateinit var testButton: TextView
     private lateinit var testHint: TextView
     private lateinit var readyLabel: TextView
+    private lateinit var grantButton: View
+    private lateinit var grantSpace: View
+    private lateinit var nowCard: LinearLayout
+    private lateinit var nowArt: ImageView
+    private lateinit var nowTitle: TextView
+    private lateinit var nowSub: TextView
+    private lateinit var nowPlay: TextView
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val nowTick = object : Runnable {
+        override fun run() { refreshNow(); ticker.postDelayed(this, 1_000) }
+    }
 
     private val permissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -64,7 +75,7 @@ class MainActivity : Activity() {
 
         column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), px(24), px(20), px(28))
+            setPadding(px(20), px(20), px(20), px(28))
         }
 
         // Antet: semnul Exelis mic + numele aplicației.
@@ -74,35 +85,86 @@ class MainActivity : Activity() {
         }
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.app_logo)
-        }, LinearLayout.LayoutParams(px(44), px(44)))
+        }, LinearLayout.LayoutParams(px(56), px(56)))
         val names = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(12), 0, 0, 0)
+            setPadding(px(14), 0, 0, 0)
         }
-        names.addView(label("Exelis CarView", 18f, text, bold = true))
-        names.addView(label("by Exelis Code", 12f, accent, mono = true))
-        header.addView(names)
+        names.addView(label("Exelis CarView", 20f, text, bold = true).apply { setPadding(0, 0, 0, 0) })
+        names.addView(label("by Exelis Code", 12f, accent, mono = true).apply { setPadding(0, px(2), 0, 0) })
+        header.addView(names, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        readyLabel = label("", 12f, ok, bold = true, mono = true).apply {
+            setPadding(px(10), px(5), px(10), px(5))
+        }
+        header.addView(readyLabel)
         column.addView(header)
 
-        // Mașina, în centru: se rotește singură, o învârți cu degetul.
-        column.addView(label("Touareg", 34f, text, bold = true).apply { setPadding(0, px(22), 0, 0) })
-        readyLabel = label("", 14f, ok, mono = true).also { column.addView(it) }
-        hero = HeroCarView(this)
-        column.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, px(210)))
+        // Plăcuța de înmatriculare, sus, ca pe mașină.
         plateBox = LinearLayout(this).apply {
             gravity = Gravity.CENTER
+            setPadding(0, px(26), 0, 0)
             setOnClickListener { openProfile() }
         }
         column.addView(plateBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        // Mașina, în centru: se rotește singură și o învârți cu degetul.
+        hero = HeroCarView(this)
+        column.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, px(220)))
+        column.addView(label("Touareg", 30f, text, bold = true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 0)
+        })
         ownerLabel = label("", 13f, muted).apply {
             gravity = Gravity.CENTER
-            setPadding(0, px(8), 0, 0)
             setOnClickListener { openProfile() }
         }
         column.addView(ownerLabel)
-        column.addView(label("Glisează pe mașină ca s-o rotești", 12f, muted).apply { gravity = Gravity.CENTER })
 
-        column.addView(space(18))
+        column.addView(space(24))
+
+        // Acum rulează: previzualizarea playerului (aceleași date ca în mașină și în notificare).
+        nowCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(12), px(12), px(12), px(12))
+            background = rounded(card, px(18), accent)
+            visibility = View.GONE
+        }
+        nowArt = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            background = rounded(line, px(10), null)
+        }
+        nowCard.addView(nowArt, LinearLayout.LayoutParams(px(64), px(64)))
+        val nowText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(12), 0, px(8), 0)
+        }
+        nowText.addView(label("ACUM RULEAZĂ", 10f, accent, bold = true, mono = true).apply { setPadding(0, 0, 0, px(2)) })
+        nowTitle = label("", 15f, text, bold = true).apply {
+            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, 0, 0, 0)
+        }
+        nowText.addView(nowTitle)
+        nowSub = label("", 12f, muted).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, px(2), 0, 0) }
+        nowText.addView(nowSub)
+        nowCard.addView(nowText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        fun control(sym: String, size: Float, filled: Boolean, onClick: () -> Unit) = TextView(this).apply {
+            text = sym
+            textSize = size
+            gravity = Gravity.CENTER
+            setTextColor(if (filled) bg else text)
+            background = if (filled) rounded(accent, px(24), null) else null
+            setOnClickListener { onClick(); ticker.postDelayed({ refreshNow() }, 400) }
+        }
+        nowPlay = control("❚❚", 15f, true) {
+            val c = MediaBridge.controller() ?: return@control
+            if (c.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING) c.transportControls.pause()
+            else c.transportControls.play()
+        }
+        nowCard.addView(nowPlay, LinearLayout.LayoutParams(px(48), px(48)))
+        nowCard.addView(control("⏭", 20f, false) { MediaBridge.controller()?.transportControls?.skipToNext() },
+            LinearLayout.LayoutParams(px(44), px(48)).apply { leftMargin = px(4) })
+        column.addView(nowCard, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12) })
 
         // Plăcile de stare, două câte două.
         locationRow = tile(column, "GPS telefon") { requestPermissions(permissions, 1) }
@@ -112,7 +174,7 @@ class MainActivity : Activity() {
         tileInto(youtubeTile, "Mașina mea") { openProfile() }.text = "Număr, culoare →"
 
         column.addView(space(12))
-        // Contul YouTube: clar ce face și de ce merită.
+        // Contul Google: clar ce face și de ce merită.
         val account = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(16), px(14), px(16), px(16))
@@ -122,14 +184,14 @@ class MainActivity : Activity() {
         }
         account.addView(label("CONTUL TĂU GOOGLE", 11f, muted, bold = true, mono = true))
         account.addView(label("Conectează-te cu contul tău Google →", 15f, text, bold = true))
-        account.addView(label("Vezi în mașină abonamentele, playlisturile și recomandările tale. Dacă ai abonament Premium, merge fără reclame. O faci o singură dată, de pe telefon.", 13f, muted))
+        account.addView(label("Abonamentele și playlisturile tale, în mașină. Cu Premium, fără reclame. Se face o singură dată.", 13f, muted))
         column.addView(account)
 
-        column.addView(space(18))
-        column.addView(button("Dă acces la locație și viteză", primary = true) {
+        column.addView(space(16))
+        grantButton = button("Dă acces la locație și viteză", primary = true) {
             requestPermissions(permissions, 1)
-        })
-        column.addView(space(10))
+        }.also { column.addView(it) }
+        grantSpace = space(10).also { column.addView(it) }
         column.addView(button("Ghid de pornire", primary = false) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         })
@@ -143,7 +205,7 @@ class MainActivity : Activity() {
             background = rounded(card, px(18), line)
         }
         update.addView(label("VERSIUNEA $ver", 11f, muted, bold = true, mono = true))
-        val status = label("Atinge ca să cauți o versiune nouă", 14f, text, bold = true)
+        val status = label("Caută actualizări", 14f, text, bold = true)
         update.addView(status)
         var found: Updater.Release? = null
         update.isClickable = true
@@ -175,10 +237,10 @@ class MainActivity : Activity() {
         player.addView(label("PLAYER ÎN MAȘINĂ · EXPERIMENTAL", 11f, muted, bold = true, mono = true))
         val playerState = label("", 14f, text, bold = true)
         player.addView(playerState)
-        player.addView(label("În D, Android Auto ascunde clipul. Cu playerul pornit, vezi pe ecranul mașinii titlul și butoanele pauză / următorul, fără imagine. Dacă aplicația dispare din lista Android Auto, oprește-l de aici.", 13f, muted))
+        player.addView(label("În mers, pe ecranul mașinii: titlul și butoanele, fără imagine. Dacă aplicația dispare din Android Auto, oprește-l de aici.", 13f, muted))
         fun showPlayer() {
             val on = MediaBridge.carPlayerOn(this)
-            playerState.text = if (on) "Pornit ✓  (atinge ca să-l oprești)" else "Oprit  (atinge ca să-l pornești)"
+            playerState.text = if (on) "Pornit ✓" else "Oprit · atinge ca să-l pornești"
             playerState.setTextColor(if (on) accent else text)
         }
         showPlayer()
@@ -271,12 +333,33 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        ticker.post(nowTick)
         plateBox.removeAllViews()
-        plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(46)))
+        plateBox.addView(ui.plate(CarProfile.plate(this)), LinearLayout.LayoutParams(WRAP_CONTENT, px(54)))
         val owner = CarProfile.owner(this)
         val paint = CarProfile.paint(this).name
-        ownerLabel.text = (if (owner.isBlank()) "Atinge ca să-ți pui numărul și numele" else "Proprietar: $owner") + "\nCuloare: $paint"
+        ownerLabel.text = if (owner.isBlank()) "$paint · atinge ca să-ți pui numele" else "$owner · $paint"
         hero.refreshPaint()
+    }
+
+    override fun onPause() {
+        ticker.removeCallbacks(nowTick)
+        super.onPause()
+    }
+
+    private fun refreshNow() {
+        val c = MediaBridge.controller()
+        val meta = c?.metadata
+        val title = meta?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE)
+        if (c == null || title.isNullOrBlank()) { nowCard.visibility = View.GONE; return }
+        nowCard.visibility = View.VISIBLE
+        nowTitle.text = title
+        val playing = c.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
+        nowSub.text = meta.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
+            .ifBlank { if (playing) "Se aude în mașină" else "Pe pauză" }
+        nowPlay.text = if (playing) "❚❚" else "▶"
+        val art = meta.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
+        if (art != null) nowArt.setImageBitmap(art) else nowArt.setImageResource(R.drawable.app_logo)
     }
 
     private fun openProfile() = startActivity(Intent(this, CarProfileActivity::class.java))
@@ -294,8 +377,12 @@ class MainActivity : Activity() {
         locationRow.setTextColor(if (location) ok else warn)
         speedRow.text = if (speed) "● Activă" else "● Se cere în mașină"
         speedRow.setTextColor(if (speed) ok else warn)
-        readyLabel.text = if (location) "● gata de drum" else "● dă acces la locație"
+        readyLabel.text = if (location) "● GATA" else "● ACCES"
         readyLabel.setTextColor(if (location) ok else warn)
+        readyLabel.background = rounded(Color.argb(40, Color.red(if (location) ok else warn),
+            Color.green(if (location) ok else warn), Color.blue(if (location) ok else warn)), px(20), null)
+        grantButton.visibility = if (location) View.GONE else View.VISIBLE
+        grantSpace.visibility = grantButton.visibility
 
         val left = ParkingGuard.testMinutesLeft(this)
         testButton.visibility = if (left > 0) View.VISIBLE else View.GONE

@@ -100,47 +100,8 @@ class ExelisUi(private val context: Context) {
         background = rounded(CARD, px(18), LINE)
     }
 
-    /** Numărul de înmatriculare, ca pe plăcuța românească: banda UE albastră cu „RO”. */
-    fun plate(number: String): LinearLayout {
-        val plate = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = rounded(Color.WHITE, px(6), Color.parseColor("#111111"), 2)
-            setPadding(px(2), px(2), px(14), px(2))
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val band = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor("#003399"))
-                cornerRadii = FloatArray(8) { i -> if (i == 0 || i == 1 || i == 6 || i == 7) px(4).toFloat() else 0f }
-            }
-            setPadding(px(6), px(4), px(6), px(4))
-        }
-        band.addView(TextView(context).apply {
-            text = "★"
-            textSize = 10f
-            setTextColor(Color.parseColor("#FFCC00"))
-            gravity = Gravity.CENTER
-        })
-        band.addView(TextView(context).apply {
-            text = "RO"
-            textSize = 11f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-        })
-        plate.addView(band, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
-        plate.addView(TextView(context).apply {
-            text = number.ifBlank { "+ NUMĂR" }
-            textSize = 24f
-            letterSpacing = 0.06f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setTextColor(Color.parseColor("#111111"))
-            setPadding(px(12), px(2), 0, px(2))
-        })
-        return plate
-    }
+    /** Numărul de înmatriculare, ca plăcuța românească reală (vezi PlateView). */
+    fun plate(number: String): android.view.View = PlateView(context, number)
 
     /** „MADE BY EXELIS CODE” cu semnul Exelis, pentru josul ecranelor. */
     fun madeBy(onLongClick: (() -> Unit)? = null, onClick: (() -> Unit)? = null) = LinearLayout(context).apply {

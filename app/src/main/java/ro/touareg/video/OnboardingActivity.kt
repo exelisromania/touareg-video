@@ -233,7 +233,7 @@ class OnboardingActivity : Activity() {
     private fun myCar(part: String) {
         when (part) {
             "plate" -> title("PASUL 1 DIN 6", "Numărul mașinii",
-                "Scrie numărul de înmatriculare al Touareg-ului tău. Apare sub mașină, pe plăcuță.")
+                "Scrie numărul de înmatriculare al Touareg-ului tău. Apare sus, pe plăcuța cu steagul României.")
             "owner" -> title("PASUL 2 DIN 6", "Proprietarul",
                 "Cum te cheamă? Numele apare sub mașină și în pagina „Despre”.")
             else -> title("PASUL 3 DIN 6", "Culoarea",

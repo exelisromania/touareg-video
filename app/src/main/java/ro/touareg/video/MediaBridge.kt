@@ -78,6 +78,9 @@ object MediaBridge {
         session = s
     }
 
+    /** Pentru cartonașul „Acum rulează” de pe telefon; null când nu rulează nimic. */
+    fun controller() = session?.controller
+
     /** Pornește citirea titlului din pagina YouTube. */
     fun attach(context: Context, w: WebView) {
         session(context)
