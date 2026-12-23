@@ -152,7 +152,7 @@ class MainActivity : Activity() {
             text = sym
             textSize = size
             gravity = Gravity.CENTER
-            setTextColor(if (filled) bg else text)
+            setTextColor(if (filled) bg else this@MainActivity.text)
             background = if (filled) rounded(accent, px(24), null) else null
             setOnClickListener { onClick(); ticker.postDelayed({ refreshNow() }, 400) }
         }
