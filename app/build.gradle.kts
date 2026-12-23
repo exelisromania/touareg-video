@@ -13,8 +13,8 @@ android {
         applicationId = "ro.touareg.video"
         minSdk = 30
         targetSdk = 35
-        versionCode = 29
-        versionName = "1.27"
+        versionCode = 30
+        versionName = "1.28"
     }
 
     // Cheia de semnare NU e in repo (repo-ul e public).

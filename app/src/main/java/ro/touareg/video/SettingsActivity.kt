@@ -19,6 +19,7 @@ class SettingsActivity : Activity() {
     private val ui by lazy { ExelisUi(this) }
     private lateinit var updateSub: TextView
     private lateinit var playerSub: TextView
+    private lateinit var returnSub: TextView
     private lateinit var accountSub: TextView
     private var found: Updater.Release? = null
 
@@ -36,6 +37,7 @@ class SettingsActivity : Activity() {
         col.addView(group("MAȘINA").apply {
             row(this, "Mașina mea", "Număr, proprietar, culoare") { startActivity(Intent(this@SettingsActivity, CarProfileActivity::class.java)) }
             row(this, "Android Auto", "Setările Android Auto de pe telefon") { ExelisUi.openAndroidAuto(this@SettingsActivity) }
+            returnSub = row(this, "Revenire automată în P", "") { AutoReturn.openPermission(this@SettingsActivity) }
             playerSub = row(this, "CarView Sunet · iconiță separată", "") { togglePlayer() }
         })
         col.addView(ui.space(16))
@@ -100,6 +102,9 @@ class SettingsActivity : Activity() {
     override fun onResume() {
         super.onResume()
         showPlayer()
+        val ok = AutoReturn.allowed(this)
+        returnSub.text = if (ok) "Pornită ✓ · după mers, în P, ecranul revine singur" else "Atinge și activează „Afișare peste alte aplicații”"
+        returnSub.setTextColor(if (ok) ExelisUi.ACCENT else ExelisUi.MUTED)
         val on = SignInActivity.isSignedIn()
         accountSub.text = if (on) "Conectat ✓ · abonamentele tale în mașină" else "Neconectat · atinge ca să te conectezi"
         accountSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)

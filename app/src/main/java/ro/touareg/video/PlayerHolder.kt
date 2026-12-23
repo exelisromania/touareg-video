@@ -157,8 +157,18 @@ object PlayerHolder {
                 .setStyle(Notification.MediaStyle().setMediaSession(MediaBridge.session(this).sessionToken))
                 .addAction(Notification.Action.Builder(null, "Oprește", stop).build())
                 .build()
-            startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            try {
+                startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                AutoReturn.start(this)
+            } catch (e: RuntimeException) {
+                startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            }
             return START_NOT_STICKY
+        }
+
+        override fun onDestroy() {
+            AutoReturn.stop(this)
+            super.onDestroy()
         }
 
         companion object {

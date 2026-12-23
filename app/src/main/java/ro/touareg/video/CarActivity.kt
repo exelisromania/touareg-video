@@ -140,6 +140,8 @@ class CarActivity : Activity() {
     override fun onStart() {
         super.onStart()
         CarLog.add(this, "pornit (onStart)")
+        AutoReturn.visible = true
+        display?.displayId?.let { AutoReturn.carDisplay = it }
         // Repornim GPS-ul la fiecare revenire pe ecran, ca să nu rămână o viteză veche.
         if (gpsOn) {
             getSystemService(LocationManager::class.java).removeUpdates(listener)
@@ -154,6 +156,7 @@ class CarActivity : Activity() {
 
     override fun onStop() {
         CarLog.add(this, "ascuns (onStop)")
+        AutoReturn.visible = false
         hideFull()
         exitPseudoFull()
         PlayerHolder.detach(this)
