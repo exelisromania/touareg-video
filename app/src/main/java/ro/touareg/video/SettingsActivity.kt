@@ -103,7 +103,7 @@ class SettingsActivity : Activity() {
         super.onResume()
         showPlayer()
         val ok = AutoReturn.allowed(this)
-        returnSub.text = if (ok) "Pornită ✓ · după mers, în P, ecranul revine singur" else "Atinge și activează „Afișare peste alte aplicații”"
+        returnSub.text = if (ok) "Pornită ✓ · după un minut oprit, ecranul revine singur" else "Atinge și activează „Afișare peste alte aplicații”"
         returnSub.setTextColor(if (ok) ExelisUi.ACCENT else ExelisUi.MUTED)
         val on = SignInActivity.isSignedIn()
         accountSub.text = if (on) "Conectat ✓ · abonamentele tale în mașină" else "Neconectat · atinge ca să te conectezi"

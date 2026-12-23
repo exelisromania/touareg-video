@@ -15,7 +15,7 @@ import android.provider.Settings
 
 /**
  * Încearcă să readucă ecranul Exelis CarView în mașină după ce Android Auto l-a scos în mers.
- * Pornește doar după ce mașina a mers (≥5 km/h) și apoi a stat pe loc 3 secunde.
+ * Pornește doar după ce mașina a mers (≥5 km/h) și apoi a stat pe loc un minut (la semafor de obicei nu).
  * Android Auto rămâne cel care decide: dacă nu ești în P, nu arată nimic.
  */
 object AutoReturn {
@@ -59,7 +59,7 @@ object AutoReturn {
         if (kmh >= 5f) { sawMoving = true; stillSince = 0L; return }
         if (!sawMoving || kmh >= 1f) return
         if (stillSince == 0L) stillSince = now
-        if (now - stillSince < 3_000 || now - lastTry < 20_000) return
+        if (now - stillSince < 60_000 || now - lastTry < 120_000) return
         lastTry = now
         sawMoving = false
         bringBack(context)
