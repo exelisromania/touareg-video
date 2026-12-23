@@ -28,7 +28,7 @@ class AboutActivity : Activity() {
         }
         val logo = ImageView(this).apply { setImageResource(R.drawable.app_logo) }
         col.addView(logo, LinearLayout.LayoutParams(ui.px(132), ui.px(132)))
-        col.addView(ui.label("YouTube on Touareg", 26f, TEXT, bold = true).apply { setPadding(0, ui.px(18), 0, 0) })
+        col.addView(ui.label("Exelis Drive", 26f, TEXT, bold = true).apply { setPadding(0, ui.px(18), 0, 0) })
         col.addView(ui.label("versiunea $version", 13f, MUTED, mono = true))
         col.addView(ui.space(22))
 

@@ -225,8 +225,8 @@ class OnboardingActivity : Activity() {
         body.addView(ui.space(30))
         body.addView(ImageView(this).apply { setImageResource(R.drawable.app_logo) },
             LinearLayout.LayoutParams(ui.px(84), ui.px(84)))
-        title("BUN VENIT", "YouTube on Touareg",
-            "YouTube pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 6 pași de pregătire. Durează un minut.")
+        title("BUN VENIT", "Exelis Drive",
+            "Clipurile tale pe ecranul mașinii, cât timp stai parcat. Facem acum, o singură dată, cei 6 pași de pregătire. Durează un minut.")
         body.addView(HeroCarView(this), LinearLayout.LayoutParams(MATCH_PARENT, ui.px(170)))
     }
 
@@ -298,17 +298,17 @@ class OnboardingActivity : Activity() {
         title("PASUL 6 DIN 6", "În mașină",
             "Conectează telefonul la Touareg prin cablu. Aplicația apare pe ecranul mașinii, cu iconița Exelis.")
         list(
-            "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează YouTube on Touareg.",
+            "Dacă nu vezi iconița, în Android Auto pe telefon intră la „Personalizează lansatorul” și bifează Exelis Drive.",
             "Apasă iconița pe ecranul mașinii. Telefonul poate sta în buzunar.",
             "Video merge cu mașina oprită. În mers imaginea se ascunde, sunetul continuă.",
         )
         body.addView(ui.space(14))
         body.addView(ui.button("Deschide Android Auto", primary = false) { ExelisUi.openAndroidAuto(this) })
         body.addView(ui.space(10))
-        body.addView(ui.button("Conectează-te cu contul tău YouTube", primary = false) {
+        body.addView(ui.button("Conectează-te cu contul tău Google", primary = false) {
             startActivity(android.content.Intent(this, SignInActivity::class.java))
         })
-        note("Opțional. Cu contul tău vezi în mașină abonamentele și recomandările tale, iar dacă ai YouTube Premium, fără reclame.")
+        note("Opțional. Cu contul tău vezi în mașină abonamentele și recomandările tale, iar dacă ai abonament Premium, fără reclame.")
     }
 
     private fun refreshLocation() {

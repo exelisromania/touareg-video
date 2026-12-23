@@ -79,7 +79,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(px(12), 0, 0, 0)
         }
-        names.addView(label("YouTube on Touareg", 18f, text, bold = true))
+        names.addView(label("Exelis Drive", 18f, text, bold = true))
         names.addView(label("by Exelis Code", 12f, accent, mono = true))
         header.addView(names)
         column.addView(header)
@@ -120,9 +120,9 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { startActivity(Intent(this@MainActivity, SignInActivity::class.java)) }
         }
-        account.addView(label("CONTUL TĂU YOUTUBE", 11f, muted, bold = true, mono = true))
+        account.addView(label("CONTUL TĂU GOOGLE", 11f, muted, bold = true, mono = true))
         account.addView(label("Conectează-te cu contul tău Google →", 15f, text, bold = true))
-        account.addView(label("Vezi în mașină abonamentele, playlisturile și recomandările tale. Dacă ai YouTube Premium, merge fără reclame. O faci o singură dată, de pe telefon.", 13f, muted))
+        account.addView(label("Vezi în mașină abonamentele, playlisturile și recomandările tale. Dacă ai abonament Premium, merge fără reclame. O faci o singură dată, de pe telefon.", 13f, muted))
         column.addView(account)
 
         column.addView(space(18))

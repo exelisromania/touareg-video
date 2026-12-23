@@ -41,10 +41,39 @@ class CarActivity : Activity() {
         window.decorView.systemUiVisibility = 0
     }
     private val handler = Handler(Looper.getMainLooper())
-    private var kmh: Float? = null
-    private var fixAt = 0L
-    private var stillSince = 0L
     private var gpsOn = false
+    private var wasBlocked = true
+    private var pseudoFull = false
+
+    companion object {
+        // Ultima viteză știută rămâne și când Android Auto ascunde sau recreează ecranul,
+        // ca în P clipul să revină imediat, fără să mai aștepte GPS-ul.
+        private var kmh: Float? = null
+        private var fixAt = 0L
+        private var stillSince = 0L
+
+        /** Clipul pe tot ecranul, fără să fie nevoie de o atingere. Atingerea îl readuce la normal. */
+        private const val FULL_ON = """
+            (function(){
+              var v=document.querySelector('video'); if(!v||v.paused) return false;
+              if(!document.getElementById('exelis-full')){
+                var st=document.createElement('style'); st.id='exelis-full';
+                st.textContent='html.exelis-full,html.exelis-full body{background:#000!important;overflow:hidden!important}'+
+                  'html.exelis-full video{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;'+
+                  'object-fit:contain!important;z-index:2147483647!important;background:#000!important;transform:none!important}';
+                document.head.appendChild(st);
+                document.addEventListener('click',function(e){
+                  if(document.documentElement.classList.contains('exelis-full')){
+                    document.documentElement.classList.remove('exelis-full'); e.preventDefault(); e.stopPropagation();
+                  }
+                },true);
+              }
+              document.documentElement.classList.add('exelis-full');
+              return true;
+            })();
+        """
+        private const val FULL_OFF = "document.documentElement.classList.remove('exelis-full');"
+    }
 
     private val listener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
@@ -108,6 +137,7 @@ class CarActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        wasBlocked = true
         if (web.parent !== root) {
             web = PlayerHolder.obtain(this)
             root.addView(web, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -116,6 +146,7 @@ class CarActivity : Activity() {
 
     override fun onStop() {
         hideFull()
+        exitPseudoFull()
         PlayerHolder.detach(this)
         super.onStop()
     }
@@ -134,6 +165,7 @@ class CarActivity : Activity() {
     override fun onBackPressed() {
         when {
             fullView != null -> hideFull()
+            pseudoFull -> exitPseudoFull()
             web.canGoBack() -> web.goBack()
             else -> super.onBackPressed()
         }
@@ -148,6 +180,17 @@ class CarActivity : Activity() {
         }
         val manager = getSystemService(LocationManager::class.java)
         if (LocationManager.GPS_PROVIDER !in manager.allProviders) return
+        // Pornim cu ultima poziție a telefonului, dacă e proaspătă.
+        try {
+            manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let { last ->
+                val age = (SystemClock.elapsedRealtimeNanos() - last.elapsedRealtimeNanos) / 1_000_000
+                if (last.hasSpeed() && age < 5_000 && SystemClock.elapsedRealtime() - age > fixAt) {
+                    kmh = last.speed * 3.6f
+                    fixAt = SystemClock.elapsedRealtime() - age
+                }
+            }
+        } catch (_: RuntimeException) {
+        }
         try {
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, listener, Looper.getMainLooper())
             gpsOn = true
@@ -163,13 +206,27 @@ class CarActivity : Activity() {
         val still = speed?.let { it < 5f }
         if (still == true) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
         when {
-            testing || (still == true && now - stillSince >= 2_000) -> cover.visibility = View.GONE
+            testing || (still == true && now - stillSince >= 2_000) -> {
+                cover.visibility = View.GONE
+                if (wasBlocked) {
+                    wasBlocked = false
+                    // Revenire în P: clipul care se aude trece direct pe tot ecranul.
+                    if (fullView == null) web.evaluateJavascript(FULL_ON) { pseudoFull = it == "true" }
+                }
+            }
             still == false -> showCover(getString(R.string.blocked_moving))
             still == null -> showCover(getString(R.string.blocked_unknown))
         }
     }
 
+    private fun exitPseudoFull() {
+        if (!pseudoFull) return
+        pseudoFull = false
+        web.evaluateJavascript(FULL_OFF, null)
+    }
+
     private fun showCover(message: String) {
+        wasBlocked = true
         cover.text = message
         cover.visibility = View.VISIBLE
     }

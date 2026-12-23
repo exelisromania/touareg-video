@@ -113,7 +113,7 @@ object MediaBridge {
         val o = try {
             JSONObject(JSONObject("{\"v\":$raw}").getString("v"))
         } catch (e: Exception) { return }
-        val title = o.optString("title").ifBlank { "YouTube" }
+        val title = o.optString("title").ifBlank { "Exelis Drive" }
         val artist = o.optString("artist")
         val artUrl = o.optString("art")
         val playing = o.optBoolean("has") && !o.optBoolean("paused")

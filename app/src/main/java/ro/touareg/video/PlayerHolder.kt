@@ -152,7 +152,7 @@ object PlayerHolder {
             val n = Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText("YouTube rulează în mașină")
+                .setContentText("Rulează în mașină")
                 .setOngoing(true)
                 .setStyle(Notification.MediaStyle().setMediaSession(MediaBridge.session(this).sessionToken))
                 .addAction(Notification.Action.Builder(null, "Oprește", stop).build())

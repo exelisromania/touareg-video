@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">YouTube on Touareg</string>
-    <string name="sign_in">Conectare YouTube</string>
+    <string name="app_name">Exelis Drive</string>
+    <string name="sign_in">Conectare cu Google</string>
     <string name="notification_channel">Viteza mașinii</string>
     <string name="notification_text">Verific dacă mașina e oprită</string>
-    <string name="search_hint">Caută pe YouTube</string>
+    <string name="search_hint">Caută</string>
     <string name="blocked_moving">Video oprit cât timp mașina merge.\nSunetul continuă.</string>
     <string name="blocked_unknown">Aștept viteza mașinii…\nVideo pornește când mașina e oprită.</string>
     <string name="permissions_needed">Deschide Touareg Video pe telefon și dă acces la locație și la viteza mașinii.</string>
