@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private lateinit var testHint: TextView
     private lateinit var readyLabel: TextView
     private lateinit var grantButton: View
+    private lateinit var signInButton: View
+    private lateinit var signInSpace: View
     private lateinit var grantSpace: View
     private lateinit var nowCard: LinearLayout
     private lateinit var nowArt: ImageView
@@ -171,6 +173,11 @@ class MainActivity : Activity() {
         tileInto(youtubeTile, "Setări") { startActivity(Intent(this, SettingsActivity::class.java)) }.text = "Mașină, cont, versiune →"
 
         column.addView(space(16))
+        // Contul Google, la vedere cât timp nu ești conectat.
+        signInButton = button("Conectează-te cu contul tău Google", primary = true) {
+            startActivity(Intent(this, SignInActivity::class.java))
+        }.also { column.addView(it) }
+        signInSpace = space(10).also { column.addView(it) }
         grantButton = button("Dă acces la locație și viteză", primary = true) {
             requestPermissions(permissions, 1)
         }.also { column.addView(it) }
@@ -306,6 +313,8 @@ class MainActivity : Activity() {
         readyLabel.setTextColor(if (location) ok else warn)
         grantButton.visibility = if (location) View.GONE else View.VISIBLE
         grantSpace.visibility = grantButton.visibility
+        signInButton.visibility = if (SignInActivity.isSignedIn()) View.GONE else View.VISIBLE
+        signInSpace.visibility = signInButton.visibility
 
         val left = ParkingGuard.testMinutesLeft(this)
         testButton.visibility = if (left > 0) View.VISIBLE else View.GONE

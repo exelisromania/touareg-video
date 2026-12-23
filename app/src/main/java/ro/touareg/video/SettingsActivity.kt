@@ -19,6 +19,7 @@ class SettingsActivity : Activity() {
     private val ui by lazy { ExelisUi(this) }
     private lateinit var playerSub: TextView
     private lateinit var updateSub: TextView
+    private lateinit var accountSub: TextView
     private var found: Updater.Release? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +40,7 @@ class SettingsActivity : Activity() {
         })
         col.addView(ui.space(16))
         col.addView(group("CONT").apply {
-            row(this, "Contul tău Google", "Abonamentele tale în mașină. Cu Premium, fără reclame.") {
+            accountSub = row(this, "Contul tău Google", "") {
                 startActivity(Intent(this@SettingsActivity, SignInActivity::class.java))
             }
         })
@@ -94,6 +95,13 @@ class SettingsActivity : Activity() {
         })
         list.addView(r)
         return subView
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val on = SignInActivity.isSignedIn()
+        accountSub.text = if (on) "Conectat ✓ · abonamentele tale în mașină" else "Neconectat · atinge ca să te conectezi"
+        accountSub.setTextColor(if (on) ExelisUi.ACCENT else ExelisUi.MUTED)
     }
 
     private fun togglePlayer() {

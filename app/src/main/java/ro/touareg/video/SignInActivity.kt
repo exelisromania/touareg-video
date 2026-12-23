@@ -22,6 +22,8 @@ class SignInActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     CookieManager.getInstance().flush()
+                    // Conectarea a reușit: ne întoarcem singuri în aplicație.
+                    if (url.startsWith("https://m.youtube.com") && isSignedIn()) finish()
                 }
             }
         }
@@ -30,6 +32,14 @@ class SignInActivity : Activity() {
             "https://accounts.google.com/ServiceLogin?service=youtube" +
                 "&continue=https%3A%2F%2Fm.youtube.com%2F"
         )
+    }
+
+    companion object {
+        /** Ești conectat dacă YouTube are cookie-ul de cont. */
+        fun isSignedIn(): Boolean {
+            val c = CookieManager.getInstance().getCookie("https://m.youtube.com") ?: return false
+            return "SAPISID" in c || "LOGIN_INFO" in c
+        }
     }
 
     @Deprecated("Deprecated in Java")
