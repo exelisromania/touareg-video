@@ -14,8 +14,11 @@ class SignInActivity : Activity() {
 
     private lateinit var web: WebView
 
+    private var wasSignedIn = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        wasSignedIn = isSignedIn()
         web = WebView(this).apply {
             WebSetup.configure(this)
             WebSetup.identifyAsChrome(this)
@@ -23,15 +26,20 @@ class SignInActivity : Activity() {
                 override fun onPageFinished(view: WebView, url: String) {
                     CookieManager.getInstance().flush()
                     // Conectarea a reușit: ne întoarcem singuri în aplicație.
-                    if (url.startsWith("https://m.youtube.com") && isSignedIn()) finish()
+                    if (!wasSignedIn && url.startsWith("https://m.youtube.com") && isSignedIn()) finish()
                 }
             }
         }
         setContentView(web)
-        web.loadUrl(
-            "https://accounts.google.com/ServiceLogin?service=youtube" +
-                "&continue=https%3A%2F%2Fm.youtube.com%2F"
-        )
+        if (wasSignedIn) {
+            // Deja conectat: arătăm contul (de aici se poate schimba sau deconecta), nu închidem singuri.
+            web.loadUrl("https://m.youtube.com/feed/account")
+        } else {
+            web.loadUrl(
+                "https://accounts.google.com/ServiceLogin?service=youtube" +
+                    "&continue=https%3A%2F%2Fm.youtube.com%2F"
+            )
+        }
     }
 
     companion object {
